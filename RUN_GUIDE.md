@@ -45,7 +45,7 @@ This writes the three figures of the paper into `paper/`:
 | `paper/fig2_neutraliser.png` | Raw V_n vs fixed limit, and the FDIR residual, for one neutraliser-wear run (Fig. 2) | simulates the run fresh, using the thresholds in `results.json` and the limits in `extra_analyses.json` |
 | `paper/fig3_ground.png` | Onboard vs ground-in-the-loop (Fig. 3) | `ground_vs_onboard.json`, `ground_vs_onboard_fast.json` |
 
-The older README figures (`fig1_architecture.png` … `fig5_closedloop.png`) come from:
+The first version's figures (`fig1_architecture.png` … `fig5_closedloop.png`) are no longer kept in the repository. To regenerate them:
 
 ```bash
 python figures.py

@@ -1,14 +1,16 @@
-# Onboard Autonomous Fault Detection, Isolation, and Recovery for CubeSat-Class Ion Thruster Health Monitoring
+# Onboard Autonomous Fault Detection, Isolation, and Recovery for CubeSat-Class Ion Thruster's Health Monitoring
 
 **Siddharth Paul, Hardik Gangrade**, Chandigarh University
 
-Code and results for the full paper submitted to the **6th National Aerospace Propulsion Conference (NAPC 2027)**, IIT Hyderabad, 4–6 January 2027.
+Code and results for the paper **"Onboard Autonomous Fault Detection, Isolation, and Recovery for CubeSat-Class Ion Thruster's Health Monitoring"** (Paper ID 267), **6th National Aerospace Propulsion Conference (NAPC 2027)**, IIT Hyderabad, 4–6 January 2027.
+
+**Revised after peer review (December 2026).** The changes made for the reviewers are summarised in [Revision after review](#revision-after-review-december-2026). The revised paper (LaTeX, PDF, Word) and the point-by-point response are in [`paper/`](paper/). To run everything yourself, see [`RUN_GUIDE.md`](RUN_GUIDE.md).
 
 ---
 
 ## Summary
 
-Small gridded ion thrusters on CubeSats wear out slowly. The accelerator grid erodes, the neutraliser cathode ages, high-voltage arcing becomes more frequent, the propellant feed weakens and the RF circuit loses efficiency. Each of these faults shows up in the power-processing-unit (PPU) telemetry hours or days before it does real harm. Today that telemetry is usually checked on the ground. A CubeSat is in contact only a few times a day, so a fault is often seen at the next pass, analysed, and fixed one or more passes later. This repository contains an onboard alternative: a fault detection, isolation and recovery (FDIR) pipeline small enough to run on an ARM Cortex-M4 flight computer. It compares each 60 s telemetry frame with a self-calibrated nominal model and detects drifts with three statistical detectors that vote. It then names the fault with a tiny int8 classifier and sends a safety-checked corrective command to the PPU, with no ground contact needed.
+Small gridded ion thrusters on CubeSats wear out slowly. The accelerator grid erodes, the neutraliser cathode ages, high-voltage arcing becomes more frequent, the propellant feed weakens and the RF circuit loses efficiency. Each of these faults shows up in the power-processing-unit (PPU) telemetry hours or days before it does real harm. Today that telemetry is usually checked on the ground. A CubeSat is in contact only a few times a day, so a fault is often seen at the next pass, analysed, and fixed one or more passes later. This repository contains an onboard alternative: a fault detection, isolation and recovery (FDIR) pipeline small enough to run on an ARM Cortex-M4 flight computer. It compares each 60 s telemetry frame with a self-calibrated nominal model and detects drifts with statistical detectors: CUSUM and a Kalman bias/drift filter, optionally with BOCPD in a 2-of-3 vote, plus a Poisson test for arcing. It then names the fault with a tiny int8 classifier and sends a safety-checked corrective command to the PPU, with no ground contact needed. After each action the detectors re-arm and re-calibrate. **After the review, the recommended configuration is CUSUM AND Kalman.** BOCPD added almost nothing on gradual faults, was the least robust detector, and costs about 98 % of the instructions.
 
 ## Scope
 
@@ -16,15 +18,41 @@ Small gridded ion thrusters on CubeSats wear out slowly. The accelerator grid er
 
 The ARM Cortex-M4 numbers are compiler size reports and **instruction counts from an emulator (Unicorn)**. They are not cycle-accurate timing or power measurements on real hardware.
 
+Minute-resolution EP telemetry with labelled faults is not publicly available. The NSTAR and NEXT life-test reports give trends sampled every few hundred hours, from much larger xenon thrusters. They were used only for the **direction** of each fault signature, not as test data.
+
 The following are **future work** and are not part of this repository:
 
-- validation on real thruster telemetry (ground test or flight);
+- replay of digitised NSTAR/NEXT trend data, and validation on real thruster telemetry (ground test or flight);
 - execution-time measurement on target hardware (e.g. the DWT cycle counter) and measurement of supply current and power during `fdir_step`.
+
+---
+
+## Revision after review (December 2026)
+
+The paper received two reviews: Reviewer 2 (Accept, oral) and Reviewer 3 (Reject, poster). Every point led to a code change, a new experiment, a text change, or a combination. The full response is in [`paper/response_to_reviewers.md`](paper/response_to_reviewers.md).
+
+| Reviewer request | What was done | Result | Where |
+|---|---|---|---|
+| **R3:** the abstract promised real NSTAR/NEXT validation and measured ARM deployment, but the paper is simulation + emulation | Reframed throughout as a simulation and embedded feasibility study. "Measured" became "estimated by cross-compilation and emulation". Added a Scope paragraph and a limitations / validation-pathway section | – | `paper/`, [Scope](#scope) |
+| **R3:** Kalman alone matches the 2-of-3 vote; the value of the ensemble is not shown | New study of when fusion helps: uncertain thresholds, glitches, correlated noise, abrupt faults | CUSUM AND Kalman gives fewer false alarms than Kalman alone when thresholds rest on few runs, and keeps 1 false alarm under glitches where the 2-of-3 vote has 26–109. BOCPD helps only on small abrupt faults (0.1–0.2 h sooner). **Recommended: CUSUM AND Kalman** | [4.10](#410-does-detector-fusion-help), [4.11](#411-robustness-to-noise-colour-glitches-step-faults-and-growth-rate) |
+| **R3:** terminology, language, citation mismatches | Paper rebuilt and copy-edited; numbers corrected (e.g. "up to nine" became 4.6–10.7; BOCPD float32 error 9.3 × 10⁻⁵; "optimally" became "tightly tuned"). Four citations still to be checked against the originals | – | `paper/` |
+| **R2:** where do fault sizes come from; sensitivity to ramp rate and coloured noise | Fault-provenance paragraph (directions from NSTAR/NEXT mechanisms, magnitudes assumed). New conditions: AR(1) noise ρ = 0.5 / 0.8 / 0.95, glitches, step faults, growth time ×0.25 and ×4 | White-noise thresholds fail under correlated noise; re-derived thresholds work (0–3 false alarms) at longer delay | [4.11](#411-robustness-to-noise-colour-glitches-step-faults-and-growth-rate) |
+| **R2:** thresholds from only 100 healthy runs (overfitting?); how the vote combines with the arc test | False alarms were already scored on an independent seed; now stated. Bootstrap of the thresholds, and re-derivation from 25 / 50 / 100 runs × margins 1.0 / 1.1 / 1.25. Alarm logic stated: (vote) OR (arc test) | 100 runs + 1.1 margin: no false alarms. 25–50 runs need a 1.25 margin | [4.10](#410-does-detector-fusion-help) |
+| **R2:** footprint of a CUSUM + Kalman variant without BOCPD | `-DFDIR_NO_BOCPD` build switch in `c/fdir.c`; both builds compiled and emulated with the same toolchain | 2.2 kB code, 0.5 kB state, ~900 instructions/frame (vs 3.7 kB, 3.1 kB, ~41,300) | [4.8](#48-arm-cortex-m4-footprint) |
+| **R2:** is the −25 V action useful vs throttle / safe mode; how do the 6 h and 3-action rules play out over 300 h; physical basis of arcing recovery | Implemented re-arming (`fdir_rearm()` in C and Python) and simulated repeated actions over the whole run. Added the physical basis of HV conditioning to the paper | Repeated −25 V steps keep runs free of backstreaming until safe mode (~60 h after onset). Same-class re-alarms after an effective action (ARC, RF) waste the action budget, a weakness now reported | [4.12](#412-re-arming-and-repeated-actions) |
+| **R2:** classifier training size, balance, standardisation, 60 min window, quantitative feature importance | Stated in the paper. Added 5-fold CV, an evidence-window sweep, permutation importance and a sign check against the physics | CV 99 %; window 0 / 60 / 240 min gives 98.0 / 99.4 / 100 %; 17 of 18 sign checks agree | [4.3](#43-isolation-accuracy-and-classifier-weights) |
+
+Other fixes made during the revision:
+- The paper said the detectors re-arm after an action, but the code did not do it. It now does.
+- The 69 % `expf` share (paper) and the 64 % (old README) were both right: 69 % includes the `finitef` helper.
+- The offset-only calibration result (`sensitivity_noreg.json`) had no script. `sensitivity_noreg.py` now recreates it. At ×1.5 mismatch, the recreated run gives false alarms in 100 of 100 runs, where the old file has 74. The paper uses the reproducible number.
+- Paper Figures 2 and 3 had no generating script. `paper_figures.py` now makes all three paper figures.
 
 ---
 
 ## Table of contents
 
+0. [Revision after review (December 2026)](#revision-after-review-december-2026)
 1. [Architecture](#architecture)
 2. [Repository map](#repository-map)
 3. [Physics model](#physics-model)
@@ -38,6 +66,9 @@ The following are **future work** and are not part of this repository:
    - [Fixed-point and C-versus-Python equivalence](#47-fixed-point-and-c-versus-python-equivalence)
    - [ARM Cortex-M4 footprint](#48-arm-cortex-m4-footprint)
    - [Command frame format and safety rules](#49-command-frame-format-and-safety-rules)
+   - [Does detector fusion help?](#410-does-detector-fusion-help)
+   - [Robustness to noise colour, glitches, step faults and growth rate](#411-robustness-to-noise-colour-glitches-step-faults-and-growth-rate)
+   - [Re-arming and repeated actions](#412-re-arming-and-repeated-actions)
 5. [Reproduction on Windows with WSL2 Ubuntu](#reproduction-on-windows-with-wsl2-ubuntu)
 6. [Viewing the telemetry](#viewing-the-telemetry)
 7. [Running the onboard C demo](#running-the-onboard-c-demo)
@@ -56,16 +87,18 @@ flowchart LR
     B --> C["Normalised residuals z<br/>(recycle frames masked)"]
     C --> D1["CUSUM<br/>(Q16.16)"]
     C --> D2["Kalman bias/drift<br/>(Q8.24)"]
-    C --> D3["BOCPD<br/>(float32)"]
-    D1 --> V{"2-of-3 vote"}
+    C -.-> D3["BOCPD<br/>(float32, optional)"]
+    D1 --> V{"CUSUM AND Kalman<br/>(recommended)<br/>or 2-of-3 with BOCPD"}
     D2 --> V
-    D3 --> V
+    D3 -.-> V
     A -- "recycle count" --> P["Poisson CUSUM<br/>(arcing)"]
     V --> O{"alarm =<br/>vote OR arc"}
     P --> O
     O -- "+60 min of evidence" --> I["int8 linear classifier<br/>8 features, 5 classes"]
     I --> R["Rule table<br/>+ safety rules"]
     R --> K["8-byte command frame<br/>to the PPU"]
+    R -- "after an accepted action" --> RA["Re-arm: reset detectors,<br/>re-fit offsets over 6 h"]
+    RA --> B
 ```
 
 | Block | What it does |
@@ -75,14 +108,15 @@ flowchart LR
 | **Residuals** | `z = (y − g − offset − gain·ΔT) / σ` for each of the 5 analog channels. Frames that contain a recycle are set to zero, so arc blanking does not look like a drift. |
 | **CUSUM** | Two-sided cumulative sum per channel (slack k = 0.5). It is fast for step-like and ramp shifts. Implemented in Q16.16 integer arithmetic. |
 | **Kalman bias/drift** | A two-state (bias, drift) steady-state Kalman filter per channel. The gain is computed offline. The test statistic is \|bias\|/σ_bias. Implemented in Q8.24 integer arithmetic. |
-| **BOCPD** | Bayesian online change-point detection (Adams & MacKay) truncated to 64 run-length hypotheses. It alarms when P(change in the last 63 samples) exceeds 0.9999 for 15 consecutive frames. Runs in float32. |
-| **2-of-3 vote** | Each detector latches its first threshold crossing. The fused alarm fires when any two of the three have latched. |
+| **BOCPD (optional)** | Bayesian online change-point detection (Adams & MacKay) truncated to 64 run-length hypotheses. It alarms when P(change in the last 63 samples) exceeds 0.9999 for 15 consecutive frames. Runs in float32. Compiled out with `-DFDIR_NO_BOCPD`. |
+| **Vote** | Each detector latches its first threshold crossing. **Recommended:** the alarm fires when CUSUM *and* Kalman have both latched. Full build: when any two of the three have latched (2-of-3). On the main test set both give identical results ([4.1](#41-detection-versus-fixed-limit-checks-and-ablation)). |
 | **Poisson CUSUM** | Log-likelihood-ratio CUSUM on the recycle count (healthy rate λ0 = 0.001/min versus 10·λ0). It is the only detector that sees arcing, because recycle frames are masked out of `z`. Its alarm bypasses the vote. |
 | **int8 classifier** | 60 min after the alarm, 8 features (5 Kalman biases, arc score, `Vn` noise level, total drift) are standardised, quantised to int8 and passed through a 8×5 int8 linear layer. The arg-max picks one of GRID, CATH, ARC, FEED or RF. |
 | **Rule table + safety rules** | Maps the class to one corrective action (table in [Physics model](#physics-model)). Separate safety rules allow at most one action per 6 h and at most 3 per fault class (after that, safe mode and wait for ground), and they enforce PPU set-point limits. |
 | **8-byte command** | Each action is encoded as one or two fixed 8-byte frames with a sync word, sequence counter, opcode, argument and CRC-16 ([format](#49-command-frame-format-and-safety-rules)). |
+| **Re-arm** | After an accepted action, `fdir_rearm()` resets all detectors and re-fits the channel offsets over the next 6 h (360 frames), keeping the thermal gains and σ from the first calibration. Detection then resumes ([4.12](#412-re-arming-and-repeated-actions)). |
 
-`fig1_architecture.png` shows the same pipeline as a paper figure.
+[`paper/fig1_pipeline.png`](paper/fig1_pipeline.png) shows the same pipeline as Figure 1 of the paper.
 
 ---
 
@@ -92,22 +126,27 @@ flowchart LR
 
 | File | Purpose |
 |---|---|
-| `thruster_sim.py` | Reduced-order telemetry simulator: operating point, thermal input, five fault models, closed-loop recovery actions, and the "onboard" nominal model `g(u)` (with deliberately mismatched sensitivities). |
+| `thruster_sim.py` | Reduced-order telemetry simulator: operating point, thermal input, five fault models, closed-loop recovery actions, and the "onboard" nominal model `g(u)` (with deliberately mismatched sensitivities). Since the revision it also supports AR(1)-correlated noise (`noise_rho`), one-frame glitches (`glitch_p`, `glitch_amp`) and a multi-action recovery mode (`recovery=dict(events=[(t, action), ...])`). The default call is unchanged. |
 | `fdir.py` | Reference FDIR pipeline, vectorised over Monte-Carlo runs: self-calibrated residuals, CUSUM, Kalman bias/drift, truncated BOCPD, Poisson CUSUM, first-crossing alarms, isolation features, logistic-regression training, int8 quantisation, and Q16.16 / Q8.24 fixed-point versions of CUSUM and the Kalman filter. |
 | `run_experiments.py` | Main experiment. Generates 400 training runs (seed 1) and 600 test runs (seed 2) of 300 h each. Sets thresholds from healthy training runs, measures detection and false alarms, trains and quantises the classifier, re-simulates every fault run with the chosen action applied, and checks fixed point against float. Writes `results.json` and `examples.npy`. |
 | `sensitivity.py` | Robustness study: weaker faults (severity × 0.1, 0.25, 0.5) and thermal model mismatch (true sensitivities × 1.5, × 2.0). Writes `sensitivity.json`. |
-| `figures.py` | Draws `fig1_architecture.png` … `fig5_closedloop.png` from `results.json` and `examples.npy`. |
+| `paper_figures.py` | Draws the three figures of the revised paper into `paper/`: `fig1_pipeline.png`, `fig2_neutraliser.png`, `fig3_ground.png`. |
+| `figures.py` | Older figure script for the first version (architecture, example residuals, delay box plots, confusion matrix, closed-loop examples). Its PNGs are no longer kept in the repository; run it to regenerate them. |
 | `ground_vs_onboard.py` | Compares no action, onboard FDIR, and three ground-in-the-loop contact scenarios on the same 500 test fault runs. The argument `fast` makes faults grow 10× faster. Writes `ground_vs_onboard.json` / `ground_vs_onboard_fast.json`. |
 | `extra_analyses.py` | Fixed limit-check baseline, detector ablation and classifier weights. Writes `extra_analyses.json`. |
 | `extra_analyses2.py` | Leave-one-out ablation and dataset statistics. Writes `extra_analyses2.json`. |
+| `robustness.py` | *Revision.* Correlated noise, glitches, step faults and growth rate, for six detector configurations, with main and re-derived thresholds. Writes `robustness.json`. |
+| `extra_analyses3.py` | *Revision.* Threshold bootstrap and calibration-size × margin grid; classifier statistics, 5-fold CV, evidence-window sweep, permutation importance and signature check. Writes `extra_analyses3.json`. |
+| `closed_loop_multi.py` | *Revision.* Re-arming and repeated actions under the 6 h / 3-action safety rules over whole runs; four grid-erosion policies. Writes `closed_loop_multi.json`. |
+| `sensitivity_noreg.py` | *Revision.* Recreates the offset-only calibration study. Writes `sensitivity_noreg_check.json`. |
 
 ### C and helpers (`c/`)
 
 | File | Purpose |
 |---|---|
-| `fdir.h`, `fdir.c` | Onboard FDIR in C99 for a Cortex-M4F. `fdir_init()` sets up the state. `fdir_step()` is called once per 60 s frame and returns an action code (normally `ACT_NONE`). All state (`fdir_t`, about 3 kB) is supplied by the caller. The code has no heap and no static data. |
+| `fdir.h`, `fdir.c` | Onboard FDIR in C99 for a Cortex-M4F. `fdir_init()` sets up the state. `fdir_step()` is called once per 60 s frame and returns an action code (normally `ACT_NONE`). `fdir_rearm()` (revision) resets the detectors and re-fits the offsets after an accepted action. Compiling with `-DFDIR_NO_BOCPD` removes BOCPD and makes the vote CUSUM AND Kalman (state drops from about 3 kB to 0.5 kB). All state (`fdir_t`) is supplied by the caller. The code has no heap and no static data. |
 | `fdir_params.h` | **Auto-generated.** Model constants, thresholds in fixed-point units, Kalman gains, BOCPD lookup tables and the int8 classifier weights. |
-| `gen_params.py` | Generates `fdir_params.h` from `../results.json`. Needs Python ≥ 3.12 (see [step 6](#step-6--onboard-c-pipeline-on-the-host-logs-05-and-06)). |
+| `gen_params.py` | Generates `fdir_params.h` from `../results.json`. Needs Python ≥ 3.12 (see [step 6](#step-6--onboard-c-pipeline-on-the-host-logs05-and-logs06)). |
 | `fdir_cmd.h`, `fdir_cmd.c` | OBC → PPU command interface: frame format, opcodes, safety limits, CRC-16/CCITT-FALSE, and `cmd_encode()`, which turns an action into frames or refuses it. |
 | `cmd_test.c` | Host program that prints the frames produced for each action and exercises the safety rules. |
 | `host_test.c` | Host equivalence test for the detectors alone. Reads `z.bin` / `narc.bin` and writes debug taps to `c_out.bin`. Those input files are not in the repository, and the script that produced them is not either. |
@@ -117,6 +156,8 @@ flowchart LR
 | `emu_count.py` | Runs `bench.elf` in the Unicorn Cortex-M emulator on a simulated GRID-erosion trace. Counts executed instructions for selected frames and the peak stack depth. Writes `emu_counts.json`. |
 | `emu_breakdown.py` | Splits the instruction count of one steady-state frame by function. Writes `emu_breakdown.json`. |
 | `make_frames.py` | Simulates one 300 h run for a given fault (seed 1). Writes `frames.bin` (input to `host_e2e`) and `telemetry_<FAULT>.csv`. |
+| `host_rearm.c` | *Revision.* Host program that feeds frames to `fdir_step()`, applies the per-class action limits and calls `fdir_rearm()` after each accepted action. |
+| `variants/` | *Revision.* Scripts and outputs comparing the full and no-BOCPD builds: `build_variants.sh` (sizes → `build_sizes.txt`), `emu_variants.sh` (emulated instruction counts), `host_check.sh` (alarms and actions on the host), `make_frames_closedloop.py` + `host_rearm_check.sh` (C re-arm vs Python). Summary in `variants/RESULTS_A3.md`. |
 
 Generated files in `c/`: `*.o`, `*.su` (GCC stack-usage reports), `bench.elf`, `host_e2e`, `cmd_test` (host binaries), `frames.bin`, `e2e_out.bin` (per-frame debug taps from `host_e2e`), `telemetry_*.csv`, `emu_counts.json` and `emu_breakdown.json`. `e2e_compare.json` holds a 20-run comparison of C and Python alarm times (see [4.7](#47-fixed-point-and-c-versus-python-equivalence)). The script that produced it is not in the repository.
 
@@ -127,12 +168,15 @@ Generated files in `c/`: `*.o`, `*.su` (GCC stack-usage reports), `bench.elf`, `
 | `results.json` | Thresholds, detection statistics per fault and detector (including every individual delay), false alarms, confusion matrices, recovery metrics, fixed-point checks, classifier weights, configuration. |
 | `examples.npy` | One example test run per class (residuals, detector traces, alarm time), used by `figures.py`. About 17 MB. |
 | `sensitivity.json` | Output of `sensitivity.py`. |
-| `sensitivity_noreg.json` | The same structure as `sensitivity.json`, but the mismatch results are much worse. It appears to be the same study run without the thermal-gain term in the self-calibration (`Tp=None` in `fdir.normalised_residuals`). **No script in the repository produces this file**, so treat this interpretation as unconfirmed. |
+| `sensitivity_noreg.json` | Original offset-only calibration result (no thermal-gain term, `Tp=None` in `fdir.normalised_residuals`). Its script was lost. |
+| `sensitivity_noreg_check.json` | The same study recreated by `sensitivity_noreg.py`. It matches the original at ×2.0 mismatch; at ×1.5 it gives false alarms in 100 of 100 runs instead of 74. The revised paper uses this file. |
+| `robustness.json`, `extra_analyses3.json`, `closed_loop_multi.json` | Outputs of the revision scripts ([4.10](#410-does-detector-fusion-help)–[4.12](#412-re-arming-and-repeated-actions)). |
+| `paper/` | Revised paper: `napc2027_fdir_revised.tex` / `.pdf` / `.docx`, Figures 1–3, `response_to_reviewers.md` / `.docx`, `HANDOVER_HARDIK.md`, and `make_docx.py` (rebuilds the Word file from the LaTeX). |
+| `RUN_GUIDE.md` | Short step-by-step guide to running everything. |
 | `ground_vs_onboard.json`, `ground_vs_onboard_fast.json` | Output of `ground_vs_onboard.py` (normal and 10× faster faults). |
 | `extra_analyses.json`, `extra_analyses2.json` | Outputs of the two extra-analysis scripts. |
-| `fig1_architecture.png` … `fig5_closedloop.png` | Paper figures: architecture, example residuals, detection-delay box plots, int8 confusion matrix, closed-loop examples. |
 | `original/` | `results.json`, `sensitivity.json`, `sensitivity_noreg.json` from the first machine, kept for the reproducibility comparison. |
-| `logs/` | Console output of every step of the reproduction, `00` to `15` (see [Reproduction](#reproduction-on-windows-with-wsl2-ubuntu)). |
+| `logs/` | Console output of every step of the reproduction, `00` to `15`, plus `16`–`19` from the revision (see [Reproduction](#reproduction-on-windows-with-wsl2-ubuntu)). |
 | `README.txt` | Older short instructions. Superseded by this file. |
 | `__pycache__/` | Python bytecode cache. It can be deleted. |
 
@@ -246,7 +290,7 @@ Median detection delay in hours, with the interquartile range for the main detec
 | CUSUM only (+ arc) | 18.6 (14.6–22.1) | 6.5 (4.9–8.8) | 11.6¹ | 2.7 (2.1–4.0) | 3.0 (2.3–4.3) |
 | Kalman only (+ arc) | 15.0 (11.9–17.8) | 5.5 (4.6–7.0) | 11.6¹ | 3.0 (2.4–3.9) | 3.2 (2.5–4.1) |
 | BOCPD only (+ arc) | 92.7 (67.6–113.0) | 59.7 (44.6–81.0) | 11.6¹ | 13.9 (9.8–20.4) | 34.1 (21.7–45.3) |
-| **2-of-3 vote + arc (ours)** | **18.6 (14.7–22.0)** | **6.7 (5.0–8.8)** | **11.6 (8.9–14.3)** | **3.0 (2.4–4.2)** | **3.2 (2.6–4.4)** |
+| **2-of-3 vote + arc = CUSUM AND Kalman + arc (ours)** | **18.6 (14.7–22.0)** | **6.7 (5.0–8.8)** | **11.6 (8.9–14.3)** | **3.0 (2.4–4.2)** | **3.2 (2.6–4.4)** |
 
 ¹ The CUSUM, Kalman and BOCPD detectors never detect ARC on their own (0 %), because recycle frames are masked. The ARC numbers come from the Poisson CUSUM.
 
@@ -268,7 +312,7 @@ Median detection delay in hours, with the interquartile range for the main detec
 | Without arc detector | 100 % / 18.6 h | 100 % / 6.7 h | 0 % / – | 100 % / 3.0 h | 100 % / 3.2 h | 0 |
 | Without vote (any one fires) | 99 % / 15.0 h | 100 % / 5.4 h | 99 % / 11.6 h | 100 % / 2.6 h | 100 % / 3.0 h | 2 |
 
-**What this means.** In this simulation the fused detector finds slow faults 5 to 9 times earlier than tuned limit checks (GRID 18.6 h versus 92.2 h; FEED 3.0 h versus 19.7 h), with no extra false alarms. For ARC the gain is small (11.6 h versus 13.6 h), because counting recycles is already a good test. **BOCPD was redundant in these tests.** Removing it changes no result, because CUSUM and Kalman always agree first and BOCPD alone is 4 to 10 times slower. Its intended role is as a third, independent opinion that stops one misbehaving detector from causing an alarm, but these tests did not need it. Dropping the vote gives alarms 0.2 to 3.6 h earlier, at the cost of 2 false alarms (both from CUSUM). The arc detector is essential for ARC.
+**What this means.** In this simulation the fused detector finds slow faults 5 to 9 times earlier than tuned limit checks (GRID 18.6 h versus 92.2 h; FEED 3.0 h versus 19.7 h), with no extra false alarms. For ARC the gain is small (11.6 h versus 13.6 h), because counting recycles is already a good test. **BOCPD was redundant in these tests.** Removing it changes no result, because CUSUM and Kalman always agree first and BOCPD alone is 4.6 to 10.7 times slower. Its intended role was as a third, independent opinion that stops one misbehaving detector from causing an alarm. The revision tested exactly that ([4.10](#410-does-detector-fusion-help)): BOCPD was itself the detector that misbehaved, under glitches and correlated noise. Dropping the vote gives alarms 0.2 to 3.6 h earlier, at the cost of 2 false alarms (both from CUSUM). Kalman alone also has no false alarms here; [4.10](#410-does-detector-fusion-help) shows when requiring CUSUM to agree pays off. The arc detector is essential for ARC.
 
 ### 4.2 False alarms
 
@@ -318,6 +362,15 @@ Learned float weights on standardised features (positive = pushes towards that c
 | `Vn` noise | 0.37 | 0.27 | −0.20 | −0.37 | −0.08 |
 | total drift | 1.13 | 0.05 | −1.23 | 0.53 | −0.48 |
 
+**Classifier checks added in the revision** (`extra_analyses3.json`). Training set: 300 alarms, 60 per class (balanced); features standardised with the training mean and standard deviation; full-batch gradient descent with a small L2 penalty; int8 per-tensor weights (scale 127/max|W|), Q4.4 inputs.
+
+| Check | Result |
+|---|---|
+| 5-fold cross-validation on the training alarms | 99 % (folds 100, 100, 100, 100, 95 %) |
+| Evidence window after the alarm: 0 / 15 / 30 / 60 / 120 / 240 min | 98.0 / 97.6 / 98.6 / **99.4** / 99.8 / 100 % (int8, test set) |
+| Permutation importance (accuracy drop when one feature is shuffled) | `Ia` 0.26, `mdot` 0.22, `P_RF` 0.19, `Vn` 0.14, arc 0.05, total drift 0.01, `Vn` noise 0.002, `Ib` 0 |
+| Sign of class-mean feature vs weight, against the expected signature | 17 of 18 agree. The exception is the FEED weight on the `P_RF` bias (−0.07): `P_RF` does rise in FEED runs (+0.64 σ), but the model separates FEED from RF through falling `mdot` and `Ia` |
+
 **What this means.** Each fault is recognised mainly by the channel the physics says it should move: `Ia` for grid erosion, `Vn` for the cathode, the recycle count for arcing, falling `mdot` for feed, rising `P_RF` for RF. This makes the classifier easy to check by hand. Quantising to int8 changed no decisions. The only errors are GRID and FEED runs labelled RF; both of those faults also raise `P_RF`. Accuracy this high is expected when train and test come from the same simulator with well-separated assumed signatures. It should not be read as an expected flight accuracy.
 
 ### 4.4 Closed-loop recovery
@@ -332,7 +385,7 @@ Every test fault run is simulated again with the int8 classifier's action applie
 | FEED | mean flow deficit | 14.4 % | 3.0 % |
 | RF | runs above the 40 W RF-power envelope | 58 % | 0 % |
 
-**What this means.** For CATH, FEED and RF a single action largely removes the problem. **For grid erosion a single `Va` correction only delays backstreaming:** erosion keeps growing and in about half the runs it passes the new margin before the run ends. Repeated corrections are possible within the safety limits (up to −300 V and 3 actions per class), after which the system throttles or hands over to the ground. `fig5_closedloop.png` shows one GRID and one FEED example.
+**What this means.** For CATH, FEED and RF a single action largely removes the problem. **For grid erosion a single `Va` correction only delays backstreaming:** erosion keeps growing and in about half the runs it passes the new margin before the run ends. The revision simulates what the safety rules do next: re-arming, repeated actions and safe mode ([4.12](#412-re-arming-and-repeated-actions)).
 
 ### 4.5 Ground-in-the-loop versus onboard
 
@@ -410,10 +463,12 @@ Onboard actions were correct in 98 % (GRID), 100 % (CATH), 100 % (ARC), 99 % (FE
 |---|---|---|---|---|
 | × 1.5 model value, with self-calibrated thermal gain (`sensitivity.json`) | 1 | 0 | 0 | **0** |
 | × 2.0 model value, with self-calibrated thermal gain | 6 | 0 | 0 | **0** |
-| × 1.5, offset-only calibration (`sensitivity_noreg.json`, see note) | 74 runs | 0 | 100 runs | 74 runs |
+| × 1.5, offset-only calibration (`sensitivity_noreg_check.json`) | 100 runs¹ | 0 | 100 runs | 100 runs¹ |
 | × 2.0, offset-only calibration | 100 runs | 0 | 100 runs | 100 runs |
 
-**What this means.** With faults at one tenth of the assumed size, the system still detects all of them except 10 % of the weakest arcing cases, just later. It stays free of false alarms. When the thermal model is badly wrong, the 24 h self-calibration of the thermal gain keeps the fused detector free of false alarms, and the vote masks CUSUM's occasional false alarms. The `sensitivity_noreg.json` rows suggest that without fitting the thermal gain the system would be unusable. As noted in the repository map, the script for those rows is not in the repository.
+¹ The original `sensitivity_noreg.json` has 74 runs here; its script was lost and the recreated script (`sensitivity_noreg.py`) gives 100.
+
+**What this means.** With faults at one tenth of the assumed size, the system still detects all of them except 10 % of the weakest arcing cases, just later. It stays free of false alarms. When the thermal model is badly wrong, the 24 h self-calibration of the thermal gain keeps the fused detector free of false alarms, and the vote masks CUSUM's occasional false alarms. Without fitting the thermal gain, CUSUM, BOCPD and the vote alarm in every healthy run, while the slower Kalman filter stays clean. Un-modelled periodic effects are the main threat, and the self-calibration is the main defence.
 
 ### 4.7 Fixed-point and C-versus-Python equivalence
 
@@ -427,32 +482,34 @@ From `results.json` (`fixed_point`) and `c/e2e_compare.json`:
 | Isolation with the full fixed-point chain | 99.4 % (same as float) |
 | BOCPD float32 versus float64 (20 GRID runs) | 20/20 identical alarm times; max probability error 9.3 × 10⁻⁵ |
 | C `fdir_step` versus Python, raw telemetry in (20 runs, 4 per fault) | all 5 alarm times identical in 20/20 runs; correct action in 20/20 |
+| C re-arm versus Python, repeated actions (20 closed-loop runs, `c/variants/host_rearm_check.txt`) | actions on the same frames; in 4 of 20 runs one post-re-arm decision picked a neighbouring class (fixed point vs float near a class boundary), which shifts when the action limit is reached |
+| No-BOCPD build versus full build (6 demo runs, `c/variants/host_check.txt`) | identical CUSUM, Kalman, arc and fused-alarm times, isolation time and action |
 
 The large CUSUM "max abs error" in `results.json` (≈ 9 × 10⁵) comes from the Q16.16 statistic saturating long after the threshold has been crossed. It does not affect the alarm logic. This explanation comes from reading the code; it was not checked separately.
 
 ### 4.8 ARM Cortex-M4 footprint
 
-Compiled with `arm-none-eabi-gcc 14.2.1 -mcpu=cortex-m4 -mthumb -mfloat-abi=hard -mfpu=fpv4-sp-d16 -Os` (`logs/07`, `08`, `09`, `15`).
+Current code (with `fdir_rearm()`), compiled with `arm-none-eabi-gcc 14.2.1 -mcpu=cortex-m4 -mthumb -mfloat-abi=hard -mfpu=fpv4-sp-d16 -Os`, linked with `--specs=nano.specs --specs=nosys.specs -nostartfiles -T m4.ld -lm` (`c/variants/build_sizes.txt`, `emu_counts_*.json`, `emu_breakdown_*.json`). Both builds:
 
-| Item | Value | Source |
+| Item | Full (2-of-3 incl. BOCPD) | Recommended: CUSUM AND Kalman (`-DFDIR_NO_BOCPD`) |
 |---|---|---|
-| Flash, FDIR code + tables (`fdir.o` text) | 3,442 B | `arm-none-eabi-size` |
-| Flash, command interface (`fdir_cmd.o` text) | 330 B | `arm-none-eabi-size` |
-| Flash, complete bare-metal image incl. libm (`bench.elf` text + data) | 6,200 + 92 B | `arm-none-eabi-size` |
-| RAM, FDIR state `fdir_t` | ≈ 3,000 B | `bench.elf` .bss 3,036 B minus 36 B of harness globals; matches the struct layout (our derivation) |
-| RAM, command state `cmd_state_t` | 20 B (our count from the struct, incl. padding) | `fdir_cmd.h` |
-| Static data in `fdir.o` / `fdir_cmd.o` | 0 B / 0 B | caller owns all state |
-| Stack, static frames | `fdir_step` 160 B + `fdir_detect_z` 384 B; `cmd_encode` ≤ 24 + 16 B | GCC `-fstack-usage` |
-| Stack, measured peak in emulation (incl. libm) | 568 B | `emu_count.py` |
-| Instructions per frame, calibration phase (first 24 h) | 21,708 – 23,034 | Unicorn, frames 0–4 |
-| Instructions per frame, steady state | 41,510 – 41,676 (typically ≈ 41,550) | Unicorn, 66 profiled frames |
-| Instructions, isolation + action frame | 43,231 | Unicorn, frame 1875 |
-| Share of steady-state frame in `expf` (BOCPD) | 64 % (26,537 of 41,548) | `emu_breakdown.py` |
-| Share in `fdir_detect_z` itself | 29 % (12,043) | `emu_breakdown.py` |
+| Flash, FDIR code + tables (`fdir.o` text) | 3,712 B | 2,224 B |
+| Flash, command interface (`fdir_cmd.o` text) | 332 B | 332 B |
+| Flash, complete bare-metal image incl. libm (text + data) | 6,692 + 92 B | 4,580 + 92 B |
+| RAM, FDIR state (`.bss` minus 36 B harness globals) | 3,072 B | 512 B |
+| Stack, static frames `fdir_detect_z` / `fdir_step` | 352 / 176 B | 48 / 176 B |
+| Stack, measured peak in emulation (incl. libm) | 552 B | 232 B |
+| Instructions per frame, calibration (frames 0–4) | 21,440 – 22,750 | 984 – 989 |
+| Instructions per frame, steady state: median (range) | 41,273 (41,221 – 41,343) | 917 (896 – 930) |
+| Instructions, isolation + action frame | 42,945 | 2,562 |
+| Share of a steady-state frame in `expf` and helpers | 69 % (`expf` + `__ieee754_expf` + `finitef`; BOCPD) | 10 % (nominal model only) |
+| Estimated time at 80 MHz, 1–1.5 cycles/instruction | 0.52 – 0.81 ms | 11 – 48 µs |
 
-**Estimated latency (not measured).** The emulator counts instructions, not cycles. As a rough guide only: at 1 to 2 cycles per instruction, 41,550 instructions take about 0.5 to 1.0 ms at 80 MHz, or 0.25 to 0.5 ms at 168 MHz. That is under 0.002 % of the 60 s frame period. Flash wait states, FPU stalls and interrupts are not modelled. A real number needs a DWT cycle-counter measurement on the target. That measurement, and supply-current measurement, are future work.
+The first-version numbers in `logs/07`–`09` (3,442 B, 41,548 instructions, 568 B stack, 64 % in `expf` without `finitef`) come from `fdir.c` before re-arming and an older newlib build. They are kept as a record; the table above is current.
 
-**What this means.** The complete pipeline fits in about 3.4 kB of flash and 3 kB of state, with a stack peak under 600 B. That is a small fraction of a typical Cortex-M4 OBC (e.g. 1 MB flash / 128 kB RAM, as in `m4.ld`). About two-thirds of the per-frame work is `expf` inside BOCPD. BOCPD was redundant in these tests (4.1), so removing it, or replacing `expf` with a table, would roughly halve or better the instruction count.
+**Estimated latency (not measured).** The emulator counts instructions, not cycles. The time estimate assumes 1 to 1.5 cycles per instruction at 80 MHz. That is a duty cycle below 1.4 × 10⁻⁵ of the 60 s frame for the full build. Flash wait states, FPU stalls and interrupts are not modelled. A real number needs a DWT cycle-counter measurement on the target. That measurement, and supply-current measurement, are future work.
+
+**What this means.** The full pipeline fits in about 3.7 kB of flash and 3.1 kB of state. Removing BOCPD cuts the code by 40 %, the state by 83 % and the per-frame work by a factor of 45, with identical alarms and actions in the test runs. That is why CUSUM AND Kalman is the recommended configuration.
 
 ### 4.9 Command frame format and safety rules
 
@@ -498,6 +555,84 @@ Safety rules enforced in `cmd_encode()` (the PPU is expected to re-check them):
 Note: `CMD_VA_MAX_V` (−150 V) and `CMD_HEATER_MAX_ddC` (+2.0 °C) are defined in `fdir_cmd.h` but not checked in `cmd_encode()`. The heater step is fixed at +1.0 °C, so the heater limit cannot be exceeded at present.
 
 **What this means.** Every autonomous command is small, verifiable and bounded. Repeated or unexpected actions end in safe mode rather than in an open-ended loop, so the ground keeps final authority.
+
+### 4.10 Does detector fusion help?
+
+Reviewer 3 pointed out that Kalman alone matches the fused detector in 4.1. These tests look for cases where requiring agreement pays off (`extra_analyses3.json`, `robustness.json`).
+
+**Uncertain thresholds.** Thresholds re-derived from random subsets of the healthy training runs (20 draws each), scored on the 100 healthy test runs. Mean false alarms per draw:
+
+| Healthy calibration runs | Margin | Kalman alone | CUSUM AND Kalman | 2-of-3 vote |
+|---|---|---|---|---|
+| 25 | 1.0 | 15.7 | **12.0** | 14.2 |
+| 25 | 1.1 | 6.6 | 6.4 | 7.1 |
+| 25 | 1.25 | 0.9 | 0.9 | 0.9 |
+| 50 | 1.0 | 10.4 | **8.1** | 10.1 |
+| 50 | 1.1 | 3.3 | 3.2 | 3.2 |
+| 50 | 1.25 | 0.2 | 0.2 | 0.2 |
+| 100 | 1.0 | 2 | **0** | 2 |
+| 100 | 1.1 (main study) | 0 | 0 | 0 |
+| 100 | 1.25 | 0 | 0 | 0 |
+
+Bootstrapping the 100 healthy runs moves the thresholds down by at most 1.6 % (CUSUM) and 4.2 % (Kalman) at the 5th percentile, so the 1.1 margin covers the sampling spread. With 100 runs, a 1.25 margin would lengthen median delays by at most 1.4 h.
+
+**A misbehaving detector.** One-frame ±8σ glitches (main thresholds):
+
+| Glitch probability per frame and channel | Kalman | CUSUM AND Kalman | 2-of-3 vote | BOCPD alone | CUSUM alone |
+|---|---|---|---|---|---|
+| 10⁻³ | 1 | **1** | 26 | 350 (every run) | 26 (13 runs) |
+| 10⁻² | 1 | **1** | 109 | 350 | 109 (60 runs) |
+
+BOCPD latches in every run, so the 2-of-3 vote reduces to "CUSUM or Kalman" and inherits CUSUM's false alarms. Requiring CUSUM *and* Kalman keeps one.
+
+**What this means.** Kalman carries the detection. Adding CUSUM as a required second opinion costs nothing in the nominal case and lowers false alarms when thresholds are uncertain or the data are messy. BOCPD helped only on small abrupt faults (alarms 0.1–0.2 h sooner, 4.11) and failed under glitches and correlated noise. **Recommended configuration: CUSUM AND Kalman.** Its price is a longer delay under strongly correlated noise, where Kalman alone is faster (4.11).
+
+### 4.11 Robustness to noise colour, glitches, step faults and growth rate
+
+`robustness.py`: 100 healthy runs and 50 runs per fault for each condition, arc test included in all configurations. "Re-derived" thresholds come from 100 healthy runs generated under the same condition. False alarms are counted over all healthy time; delay is the range of median delays over the four drift faults (GRID, CATH, FEED, RF).
+
+| Condition | Thresholds | False alarms: Kalman / C∧K / 2-of-3 / BOCPD | Median delay [h]: Kalman / C∧K / 2-of-3 |
+|---|---|---|---|
+| Nominal (4.1) | main | 0 / 0 / 0 / 0 | 3.0–15.0 / 3.0–18.6 / 3.0–18.6 |
+| AR(1) noise, ρ ≥ 0.5 | main (white-noise) | 264–350 / 264–350 / 309–350 / 251–350 | – |
+| AR(1) noise, ρ = 0.5 | re-derived | 0 / 0 / 1 / 251 | 4.0–18.2 / 4.0–20.6 / 3.9–19.3 |
+| AR(1) noise, ρ = 0.8 | re-derived | 3 / 3 / 3 / 350 | 5.5–24.9 / 5.6–24.9 / 5.5–24.2 |
+| AR(1) noise, ρ = 0.95 | re-derived | 0 / 0 / 0 / 350 | 10.8–50.4 / 25.0–65.8 / 10.8–50.4 |
+| Glitches 10⁻³ per frame | main | 1 / 1 / 26 / 350 | 2.9–15.0 / 3.2–18.8 / 2.8–14.9 |
+| Glitches 10⁻² per frame | main | 1 / 1 / 109 / 350 | 3.8–16.2 / 3.9–19.2 / 3.5–16.2 |
+| Step faults, 25 % severity | main | 0 / 0 / 0 / 0 | 0.2–0.4 / 0.2–0.4 / 0.2–0.3 |
+| Step faults, 10 % severity | main | 0 / 0 / 0 / 0 | 0.5–1.0 / 0.5–1.0 / 0.3–0.8 |
+| Growth time × 4 | main | 0 / 0 / 0 / 0 | 6.7–44.0 / 8.2–57.2 / 8.2–57.2 |
+| Growth time × 0.25 | main | 1 / 1 / 1 / 1 | 1.5–5.2 / 1.5–5.4 / 1.5–5.4 |
+
+C∧K = CUSUM AND Kalman. With valid thresholds, Kalman and CUSUM AND Kalman detected at least 98 % of drift faults in every condition. The 2-of-3 vote dropped to 76–94 % under glitches, because its early false alarms count as misses. 90 % of the weak 10 % arcing steps were detected.
+
+**What this means.** **Correlated noise is the most important finding.** Thresholds derived from white-noise healthy runs give false alarms in almost every run, for every configuration, because CUSUM and the Kalman filter assume independent samples. With thresholds re-derived from correlated healthy runs, CUSUM, Kalman and their combination work again (0–3 false alarms). Delays grow 1.1–1.4 times at ρ = 0.5. At ρ = 0.95 they grow 3.4–4.1 times for Kalman alone and 3.5–9 times for CUSUM AND Kalman, which waits for CUSUM. BOCPD fails under correlated noise even with re-derived thresholds. **Thresholds must be set on representative healthy telemetry** (ground tests or the first days in orbit), not on a simulator with idealised noise. Growth time changes the delay roughly in proportion, and abrupt faults are caught within about an hour.
+
+### 4.12 Re-arming and repeated actions
+
+`closed_loop_multi.py` re-simulates 100 runs per fault class over the whole 300 h. Every action is applied as the pipeline issues it. After each accepted action the detectors re-arm (6 h offset re-fit, then detection resumes), and the safety rules apply: 6 h minimum spacing, 3 actions per class, then safe mode (thruster off, waiting for the ground). "Damage" and "impulse lost" are counted while the thruster operates; "safe" is the mean time with the thruster off.
+
+| Fault | Policy | Damage | Runs in safe mode | Safe [h] | Onset → safe mode, median [h] | Impulse lost while operating [N·s] |
+|---|---|---|---|---|---|---|
+| GRID | single −25 V step | 32.1 h backstreaming (49 % of runs at end) | 0 | 0 | – | 6.2 |
+| GRID | repeated −25 V steps | 0 | 100 | 138 | 60 | 1.7 |
+| GRID | repeated throttling | 0 | 100 | 134 | 64 | 29.2 |
+| GRID | safe mode at first diagnosis | 0 | 100 | 178 | 20 | 0.2 |
+| GRID, erosion +20 % per Va step | single −25 V step | 44.6 h backstreaming (63 % of runs) | 0 | 0 | – | 7.8 |
+| GRID, erosion +20 % per Va step | repeated −25 V steps | 0 | 100 | 144 | 53 | 1.6 |
+| CATH | single / repeated | 0 / 0 | 0 / 0 | 0 | – | 0.0 / 0.4 |
+| ARC | single | 149 recycles | 0 | 0 | – | 63.0 |
+| ARC | repeated | 36 recycles | 82 | 79 | 95 | 73.2 |
+| FEED | single | 6.5 h deficit > 5 % | 0 | 0 | – | 0.8 |
+| FEED | repeated | 0 | 0 | 0 | – | 7.6 |
+| RF | single | 0 | 0 | 0 | – | 66.1 |
+| RF | repeated | 0 | 100 | 168 | 30 | 17.2 |
+
+**What this means.**
+- **Grid erosion:** the −25 V step is the better first action. Repeated steps keep every run free of backstreaming and lose far less impulse than throttling (2 vs 29 N·s). The fault is progressive, so the three permitted actions are used up and the system enters safe mode about 60 h after onset. That is the safety rules working as intended: after a bounded number of corrections, the decision passes to the ground.
+- **FEED:** repeated heater steps remove the remaining out-of-spec time without reaching the limit. **CATH** needs one switch.
+- **Weakness found:** for ARC and RF, the drift continues after a first action that already worked. That triggers more alarms of the same class, which use up the action budget and end in safe mode (82 % and 100 % of runs), even though a single RF action already kept every run inside the power envelope. A re-arm policy that reports such repeat alarms to the ground instead of acting is needed before flight. This is stated in the paper.
 
 ---
 
@@ -577,13 +712,23 @@ python3 sensitivity.py | tee logs/03_sensitivity.txt
 
 ### Step 5 – figures (`logs/04`)
 
+The three figures of the revised paper (needs `results.json`, `extra_analyses.json` and the two `ground_vs_onboard*.json` files):
+
+```bash
+python3 paper_figures.py
+```
+
+- Runtime: about a minute.
+- Writes `paper/fig1_pipeline.png`, `paper/fig2_neutraliser.png` and `paper/fig3_ground.png`.
+- Expected output: `fig1 written`, `fig2 written: onset 60 h, FDIR alarm +6.0 h, limit alarm +68.2 h`, `fig3 written`.
+
+The first version's figure script still works if you want those figures (the PNGs are not kept in the repository):
+
 ```bash
 python3 figures.py | tee logs/04_figures.txt
 ```
 
-- Runtime: under a minute (not logged precisely).
-- Writes `fig1_architecture.png` … `fig5_closedloop.png`.
-- Expected output: `GRID example alarm h 61.46666666666667 iso 62.46666666666667 FEED alarm 62.516666666666666`.
+It writes `fig1_architecture.png` … `fig5_closedloop.png`. Expected output: `GRID example alarm h 61.46666666666667 iso 62.46666666666667 FEED alarm 62.516666666666666`.
 
 ### Step 6 – onboard C pipeline on the host (`logs/05` and `logs/06`)
 
@@ -609,7 +754,7 @@ for f in NOM GRID CATH ARC FEED RF; do
 done | tee ../logs/06_onboard_c_run.txt
 ```
 
-Expected output (explained in [Running the onboard C demo](#running-the-onboard-c-demo)):
+Expected output (explained in [Running the onboard C demo](#running-the-onboard-c-demo)). The current code, with re-arming, reproduces these lines exactly (`c/variants/host_check.txt`):
 
 ```
 fault NOM starts at minute none
@@ -630,7 +775,7 @@ arm-none-eabi-gcc $ARM -nostartfiles -T m4.ld bench.o fdir.o -lm -o bench.elf
 { arm-none-eabi-size fdir.o bench.elf; cat fdir.su; } | tee ../logs/07_arm_size.txt
 ```
 
-The compile line for `fdir.o` matches `README.txt`. **The exact link command for `bench.elf` is not recorded in the repository.** The line above is a reconstruction. If your sizes differ from the expected ones below, the link flags (e.g. `--specs=nano.specs` or `--specs=nosys.specs`) are the first thing to check. Expected output:
+The compile line for `fdir.o` matches `README.txt`. **The exact link command for the original `bench.elf` was not recorded.** With the current toolchain the link needs `--specs=nano.specs --specs=nosys.specs` (otherwise `_sbrk` and friends are undefined). The simplest way to build both current variants is `bash c/variants/build_variants.sh`. With the current code it gives `fdir.o` 3,712 B and `bench.elf` 6,692 + 92 B ([4.8](#48-arm-cortex-m4-footprint)). The output below is the first-version record in `logs/07`, from before re-arming:
 
 ```
    text    data     bss     dec     hex filename
@@ -651,7 +796,8 @@ python3 emu_breakdown.py | tee ../logs/09_emu_breakdown.txt
 
 - Both need `bench.elf` from step 7. The runtime was not logged; expect a few minutes, since about 5,000 frames are emulated.
 - `emu_count.py` writes `emu_counts.json`. Expected: a JSON line with `per_frame` pairs `[frame, instructions]` (about 21.7k at frame 0, about 41.5k after calibration), `"actions": [[1875, 1]]` and `"stack_peak_bytes": 568`.
-- `emu_breakdown.py` writes `emu_breakdown.json`. Expected: `41548 [('__ieee754_expf', 20343), ('fdir_detect_z', 12043), ('expf', 6194), ...]`.
+- `emu_breakdown.py` writes `emu_breakdown.json`. First-version record: `41548 [('__ieee754_expf', 20343), ('fdir_detect_z', 12043), ('expf', 6194), ...]`.
+- Both scripts now take an optional ELF path and output tag (`python3 emu_count.py variants/nobocpd/bench.elf _nobocpd`). `bash c/variants/emu_variants.sh` runs them for both current builds; expected steady-state medians are 41,273 (full) and 917 (no BOCPD) instructions.
 
 ### Step 9 – ground versus onboard (`logs/10`, `logs/11`)
 
@@ -727,6 +873,11 @@ The results summary is in [`c/variants/RESULTS_A3.md`](c/variants/RESULTS_A3.md)
 | 9 | `ground_vs_onboard.py` (×2) | 10, 11 | 167 s + 177 s |
 | 10 | `extra_analyses.py`, `extra_analyses2.py` | 12, 13 | 160 s + 168 s |
 | 11 | `cmd_test`, ARM size | 14, 15 | seconds |
+| 12 | `robustness.py` | 16 | about 1 h or more (not logged) |
+| 12 | `extra_analyses3.py` | 17 | 344 s |
+| 12 | `closed_loop_multi.py` | 18 | 1,281 s |
+| 12 | `sensitivity_noreg.py` | 19 | about 6 min |
+| 12 | `paper_figures.py`, Tectonic compile | – | about 1 min, 10 s |
 
 ---
 
@@ -755,7 +906,7 @@ ax[-1].set_xlabel("time [h]"); fig.tight_layout(); fig.savefig("telemetry_GRID.p
 EOF
 ```
 
-Most fault signatures are small compared with the orbital temperature swing. That is why the pipeline works on model residuals rather than raw values (compare `fig2_examples.png`).
+Most fault signatures are small compared with the orbital temperature swing. That is why the pipeline works on model residuals rather than raw values (compare [`paper/fig2_neutraliser.png`](paper/fig2_neutraliser.png)).
 
 ---
 
@@ -769,7 +920,7 @@ Most fault signatures are small compared with the orbital temperature swing. Tha
 | 2 | First Kalman threshold crossing |
 | 3 | First BOCPD alarm (after 15-frame persistence) |
 | 4 | First Poisson-CUSUM (arc) alarm |
-| 5 | Fused alarm (2-of-3 vote, or arc) |
+| 5 | Fused alarm (2-of-3 vote, or arc; in the `-DFDIR_NO_BOCPD` build, CUSUM AND Kalman, or arc) |
 | 6 | Frame at which the corrective action was issued (fused alarm + 60) |
 | 7 | Action code: 0 none, 1 `Va` correction, 2 switch cathode, 3 throttle + HV conditioning, 4 feed set point, 5 throttle |
 
@@ -798,7 +949,8 @@ In the healthy run, CUSUM alone crosses its threshold at minute 17001. No second
 
 ## Reproducibility
 
-- **Fixed seeds.** Training set seed 1, test set seed 2, closed-loop noise seed 99, pass phases seed 123, sensitivity seeds `100·scale + 7` and 55, telemetry files seed 1, emulator trace seed 7. Every result in this README can be regenerated exactly.
+- **Fixed seeds.** Training set seed 1, test set seed 2, closed-loop noise seed 99, pass phases seed 123, sensitivity seeds `100·scale + 7` and 55, telemetry files seed 1, emulator trace seed 7. Revision: robustness calibration runs seed `1000 + i` and test runs seed `2000 + i` per condition, repeated-action noise seed 99 (paired noise across policies), paper Figure 2 seed 7. Every result in this README can be regenerated exactly.
+- **Re-checked after the revision (December 2026).** With the modified `thruster_sim.py`, rerunning `run_experiments.py` reproduces `results.json` exactly (only `runtime_s` changes). Checked on 2026-12-23 and again on 2026-12-24.
 - **Second machine.** The results in `original/` were produced on a first machine. The full campaign was then rerun on a second machine (the one in `logs/00`). `sensitivity.json` and `sensitivity_noreg.json` are byte-identical to the originals. In `results.json`, the thresholds, all detection statistics (every individual delay), false alarms, confusion matrices, recovery metrics and the int8 weights are identical. The only differences are the runtime and the float classifier weights in about the 8th significant digit (e.g. 3.647238715 versus 3.647238663), which do not change any quantised weight or decision.
 - **Runtime.** The main experiment (`run_experiments.py`) takes about 7 minutes on a laptop (404 s and 316 s on the two machines). The complete campaign, steps 3 to 11 including sensitivity, ground-versus-onboard and both extra analyses, takes roughly 25 minutes in total, judging by the per-step runtimes in the logs.
 
@@ -810,19 +962,19 @@ In the healthy run, CUSUM alone crosses its threshold at minute 17001. No second
 
 - **Simulation only.** Thruster physics, noise levels, fault mechanisms, magnitudes, growth rates and the effect of every recovery action are assumptions. Thresholds and the classifier are trained and tested on the same simulator, which makes the detection and isolation numbers optimistic.
 - **Isolated, single faults.** Every run contains at most one fault, starting from a healthy, freshly calibrated thruster. Concurrent faults, faults during the calibration window, and unknown fault types (outside the 5 classes) were not tested.
-- **Telemetry assumptions.** Perfect 60 s frames with no dropouts, no sensor failures and no PPU mode changes. The temperature input is a clean orbital sine.
-- **Recovery.** Only one action per fault is simulated. A single `Va` correction only delays grid backstreaming, and throttling costs impulse.
+- **Telemetry assumptions.** The main study uses white noise and perfect 60 s frames, with no dropouts, sensor failures or PPU mode changes; the temperature input is a clean orbital sine. Correlated noise and glitches were tested in the revision (4.11): correlated noise needs thresholds set on representative healthy data.
+- **Recovery.** The effect of each action on the thruster is assumed. Repeated actions are simulated (4.12), but same-class re-alarms after an effective first action (ARC, RF) currently use up the action budget and end in safe mode. A better re-arm policy is needed.
 - **Ground comparison.** It assumes the ground runs the same detectors and that operators never make mistakes. Real ground timelines vary more.
 - **Hardware numbers.** Code size and stack are real compiler outputs. Timing is an emulator instruction count, and latency is a rough estimate. Neither execution time nor power has been measured on hardware.
-- **Missing scripts.** The scripts behind `sensitivity_noreg.json`, `c/e2e_compare.json` and `logs/02_compare.txt` are not in the repository, and the exact `bench.elf` link command is not recorded.
+- **Missing scripts.** The scripts behind `c/e2e_compare.json` and `logs/02_compare.txt` are not in the repository, and the original `bench.elf` link command was not recorded. `sensitivity_noreg.json` is now recreated by `sensitivity_noreg.py`, with one differing value (see 4.6).
 
 **Future work**
 
+- Replay digitised NSTAR/NEXT trend data (accelerator current, backstreaming margin) through the pipeline.
+- Measure `fdir_step` cycles (DWT counter) and supply current on a flight-representative Cortex-M4 OBC, fed by the simulator (hardware in the loop).
 - Validate on real telemetry from ground tests or flight of an RF ion thruster.
-- Measure `fdir_step` cycles (DWT counter) and supply current on a flight-representative Cortex-M4 OBC.
-- Test concurrent faults, faults during calibration, sensor faults, telemetry dropouts and unknown fault types.
-- Simplify BOCPD or replace it (it dominates the instruction count and was redundant here), and use a table-based `expf`.
-- Add multi-step recovery (repeated `Va` steps with throttle fallback) and a cost model that trades impulse against damage.
+- Add a re-arm policy that reports repeated same-class alarms to the ground when the first action is still effective, and a cost model that trades impulse against damage.
+- Test concurrent faults, faults during calibration, sensor faults, telemetry dropouts, mode changes and unknown fault types.
 
 ---
 
@@ -832,12 +984,12 @@ In the healthy run, CUSUM alone crosses its threshold at minute 17001. No second
 @inproceedings{paul2027onboard,
   author    = {Paul, Siddharth and Gangrade, Hardik},
   title     = {Onboard Autonomous Fault Detection, Isolation, and Recovery for
-               {CubeSat}-Class Ion Thruster Health Monitoring},
+               {CubeSat}-Class Ion Thruster's Health Monitoring},
   booktitle = {Proceedings of the 6th National Aerospace Propulsion Conference (NAPC 2027)},
   address   = {IIT Hyderabad, India},
   month     = jan,
   year      = {2027},
-  note      = {Submitted}
+  note      = {Paper ID 267; revised after review, December 2026}
 }
 ```
 
@@ -853,4 +1005,4 @@ In the healthy run, CUSUM alone crosses its threshold at minute 17001. No second
 6. R. Shastry, D. A. Herman, G. C. Soulas and M. J. Patterson, "End-of-test performance and wear characterization of NASA's Evolutionary Xenon Thruster (NEXT) long-duration test," AIAA Paper 2014-3617, 2014.
 7. Busek Co. Inc., BIT-3 RF Ion Thruster datasheet; M. Tsay et al., "Flight development of iodine BIT-3 RF ion propulsion system for SLS EM-1 CubeSats," Proc. AIAA/USU Conference on Small Satellites, SSC16-VIII-7, 2016.
 
-The repository's code does not cite any of these, so the reference details above are written from general knowledge. Check them against the paper's final reference list.
+The repository's code does not cite any of these, so the reference details above are written from general knowledge. The paper's full reference list (31 entries) is in [`paper/napc2027_fdir_revised.tex`](paper/napc2027_fdir_revised.tex).
