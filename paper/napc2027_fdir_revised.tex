@@ -1,0 +1,329 @@
+% Revised full paper, NAPC 2027 (Paper ID 267).
+% Rebuilt from the submitted PDF and revised after review (December 2026).
+% Compile with pdflatex (e.g. on Overleaf). Figures: fig1_pipeline.png,
+% fig2_neutraliser.png, fig3_ground.png in the same folder.
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[a4paper,margin=18mm,columnsep=7mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelsep=period,skip=4pt}
+\setlength{\tabcolsep}{4pt}
+\setlength{\parskip}{0pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\small\itshape 6\textsuperscript{th} National Aerospace Propulsion Conference at IIT Hyderabad, India, 04--06 Jan 2027}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\newcommand{\Pd}{P_{\mathrm{d}}}
+\newcommand{\PRF}{P_{\mathrm{RF}}}
+
+\begin{document}
+\twocolumn[
+\begin{center}
+{\large\bfseries Onboard Autonomous Fault Detection, Isolation, and Recovery for CubeSat-Class\\ Ion Thruster's Health Monitoring\par}
+\vspace{3mm}
+{\normalsize Siddharth P\textsc{aul}$^{1,*}$, Hardik G\textsc{angrade}$^{2,*}$\par}
+\vspace{1mm}
+{\small $^{1}$Department of Computer Science and Engineering, Chandigarh University, Mohali, Punjab 140413, India\\
+$^{2}$Department of Aerospace Engineering, Chandigarh University, Mohali, Punjab 140413, India\\
+$^{*}$Corresponding authors: codesiddharth2005@gmail.com, hardikgangrade2006@gmail.com\par}
+\vspace{4mm}
+\end{center}
+]
+
+\noindent\textbf{Keywords}: Electric propulsion, Ion thrusters, CubeSat propulsion, Fault detection, isolation and recovery, Onboard autonomy, Change-point detection, Embedded systems, Grid erosion
+
+\medskip
+\noindent\textbf{Abstract:}
+Gridded ion thrusters are increasingly used on CubeSat-class missions, helped by miniaturised iodine-fuelled designs such as Busek's BIT-3 [1, 2]. They degrade slowly, and the degradation appears in the telemetry of the power processing unit (PPU), such as beam current, accelerator-grid current, RF power, propellant flow and neutraliser voltage, long before failure [3, 4]. This telemetry is analysed today on the ground after downlink, which suits CubeSats poorly because ground contact is intermittent, and published fault detection, isolation and recovery (FDIR) work for electric propulsion (EP) assumes a large spacecraft computer or offline analysis [5, 6]. This paper presents a simulation and embedded feasibility study of a fully onboard FDIR pipeline for a CubeSat RF ion thruster. Self-calibrating physics-based residuals feed CUSUM [7], Kalman-filter [9] and Bayesian online change-point (BOCPD) [8] detectors and a Poisson arc-rate test; an int8 classifier names one of five faults, a rule table issues safety-bounded PPU commands, and the detectors then re-arm. All telemetry comes from a reduced-order model whose fault directions follow the wear mechanisms documented in NASA's NSTAR and NEXT life tests [10, 11] and whose fault magnitudes are assumptions; validation on real telemetry is future work. On 1,000 simulated 300-h runs the pipeline detected all 500 test faults with no false alarm in 65,900 healthy hours, 5--9 times earlier than tightly tuned limit checks for drift faults, and selected the correct action in 99.4\,\% of cases. BOCPD never decided an alarm on gradual faults and was the least robust detector under correlated noise. A CUSUM-and-Kalman variant gives the same detection, fewer false alarms when thresholds rest on few healthy runs, and, by cross-compilation for an ARM Cortex-M4 and instruction-level emulation, needs about 2.2\,kB of code, 0.5\,kB of state and about 900 instructions per one-minute frame (an estimated 11--48\,\textmu s at 80\,MHz), against 3.7\,kB, 3.1\,kB and 41,000 instructions for the full pipeline. Timing and power on flight hardware remain to be measured.
+
+\section{INTRODUCTION}
+Propulsion has moved from an exception to an expectation on small satellites, enabling orbit raising, constellation phasing, de-orbiting and even lunar transfer for CubeSat-class missions [12--14]. Gridded ion thrusters offer the highest specific impulse ($I_{\mathrm{sp}}$) of these options [3, 15, 16], and replacing high-pressure xenon with solid iodine has removed one of their main obstacles at small scale: Busek's 2.5\,cm BIT-3 radio-frequency (RF) ion thruster delivers up to 1.1\,mN from a 1.28\,kg package [1, 2], and an iodine gridded thruster has been demonstrated in orbit [17].
+
+Ion thrusters rarely fail suddenly. NASA's long-duration tests of the NSTAR and NEXT thrusters show that life is limited by slow wear: charge-exchange (CEX) ions erode the accelerator grid until it can no longer stop electron backstreaming (EBS), hollow-cathode orifices and keepers erode, and sputtered flakes cause high-voltage recycles [4, 10, 11, 18--20]. In the Deep Space 1 spare-engine test, aperture enlargement made EBS unavoidable at full power after about 26,000\,h [19]. Each mechanism leaves a gradual signature in quantities the PPU already measures.
+
+On a CubeSat these signatures are seldom examined in time: contact is limited to a few short passes per day [14], and telemetry is analysed on the ground after downlink. Onboard, current practice is fixed limit checking with a predefined response [5, 6]. Spacecraft FDIR research has long argued for moving diagnosis onboard [6, 21], and data-driven anomaly detectors have been validated on flight telemetry [22, 23], but these assume large-spacecraft avionics or ground computing. What is missing is an autonomous, closed-loop health monitor for the thruster itself that fits in kilobytes of memory.
+
+This work addresses that gap. Its contributions are (i) an onboard FDIR architecture for CubeSat RF ion thrusters that combines self-calibrating physics-based residuals, change detectors, an arc-rate test, an int8 fault classifier, a safety-checked command interface and re-arming after each action; (ii) a physics-informed telemetry simulator with five injectable wear and failure modes; (iii) a quantitative comparison against today's practice, fixed limit checks and ground-in-the-loop operations; (iv) a study of when detector fusion helps, under correlated noise, telemetry glitches, abrupt faults, different growth rates and poorly calibrated thresholds; and (v) a C99 implementation whose memory and instruction cost are estimated by cross-compilation and emulation for an ARM Cortex-M4, including a reduced variant.
+
+\emph{Scope.} This is a simulation and embedded feasibility study. All telemetry is simulated with stated assumptions, and latency is estimated from emulated instruction counts. Minute-resolution EP telemetry with labelled faults is not publicly available: the NSTAR and NEXT reports [10, 11, 19] give trends sampled every few hundred hours, from xenon thrusters far larger than a CubeSat thruster. They are therefore used here for the direction of each fault signature, not as test data. Replay of digitised life-test trends, hardware-in-the-loop timing and power measurement are the next steps (Section 3.7).
+
+\section{METHODOLOGY}
+\subsection{Reference thruster and telemetry}
+The reference is a 2.5\,cm-grid iodine RF ion thruster at a BIT-3-class operating point (Table~\ref{tab:op}). Values marked assumed lie inside the published envelope but are not vendor data. The thrust follows from energy conservation [3], $T = I_b\sqrt{2MV_s/e} = 0.94$\,mN for iodine ($M = 2.107\times10^{-25}$\,kg) at 15\,mA and 1500\,V; the main-flow $I_{\mathrm{sp}}$ of about 3,200\,s matches the value reported for the BIT-3 prototype excluding neutraliser flow [1], and RF plus beam power ($\approx$58\,W) lies within the 56--75\,W datasheet range [2]. Every 60\,s the PPU delivers one telemetry frame of averaged beam current $I_b$, accelerator-grid current $I_a$, RF power $\PRF$, mass flow $\dot m$, neutraliser coupling voltage $V_n$, module temperature $T$ and the number of high-voltage recycles. As in flight PPUs, a control loop holds $I_b$ at its set point [3], so degradation appears mainly in the other channels.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Reference operating point and telemetry noise.}\label{tab:op}
+\begin{tabular}{@{}P{2.8cm}P{2.7cm}P{2.0cm}@{}}
+\toprule
+Quantity & Value & Note\\
+\midrule
+Beam current $I_b$ & 15\,mA & range 9--17\,mA [2]\\
+Screen/accel.\ voltage & 1500\,V / $-$200\,V & assumed\\
+Main mass flow $\dot m$ & 30\,\textmu g\,s$^{-1}$ & assumed; $\eta_m=0.66$\\
+RF power $\PRF$ & 35.1\,W & Eqs.\ (1)--(2)\\
+Thrust / $I_{\mathrm{sp}}$ & 0.94\,mN / $\approx$3,200\,s & cf.\ [1]\\
+Noise $\sigma$: $I_b$, $I_a$ & 0.03\,mA, 0.004\,mA & assumed, white\\
+Noise $\sigma$: $\PRF$, $\dot m$, $V_n$ & 0.25\,W, 0.3\,\textmu g\,s$^{-1}$, 0.3\,V & assumed, white\\
+Temperature $T$ & 20\,\textdegree C $\pm$ 6--10\,\textdegree C & 95\,min orbit cycle\\
+Recycle rate & 0.001\,min$^{-1}$ & assumed\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Physics-informed telemetry model}
+Global plasma models [24, 25] are too costly here, so a reduced-order model maps thruster health to the telemetry. With propellant utilisation $\eta_m = I_{\mathrm{ion}}M/(e\dot m)$, the RF power follows the beam-ion-cost form of [3]:
+\begin{align}
+\PRF &= \frac{I_{\mathrm{ion}}\,\varepsilon_B}{(1-b_T\Delta T)(1-\delta_{RF})},\\
+\varepsilon_B &= \frac{\varepsilon_\infty}{1-\exp[-C'(1-\eta_m)]},
+\end{align}
+with $\varepsilon_\infty = 1500$\,W\,A$^{-1}$, $C' = C_0(1-0.25e_g)$, $C_0 = 3$ (assumed), erosion state $e_g\in[0,1.2]$ (enlarged apertures leak neutrals), thermal coefficient $b_T$ and RF-circuit loss $\delta_{RF}$. CEX impingement gives
+\begin{equation}
+I_a = \chi_0 I_{\mathrm{ion}}(1+0.6e_g)\frac{1-\eta_m}{1-\eta_{m0}},
+\end{equation}
+with $\chi_0 = 0.006$. Once $e_g$ exceeds a backstreaming margin of 0.70, backstreaming electrons [3, 19] add $I_{ebs} = 3\,\mathrm{mA}\,(e_g-0.70)$ to the measured beam current, so the regulated ion current and the thrust fall while $I_b$ looks normal. Mass flow and $V_n$ carry temperature sensitivities; each high-voltage recycle [11] blanks the beam for $\approx$3\,s of the 60\,s average, and Gaussian noise is added. The onboard copy of the model has thermal coefficients 10\,\% low and $C_0$ 3\,\% high, so the FDIR never sees a perfect model.
+
+\subsection{Fault injection}
+Five fault classes (Table~\ref{tab:faults}) start at a random onset $t_0$ of 50--150\,h within a 300\,h run and grow along a ramp $r = \min[\max((t-t_0)/\tau,0),1]$ to a random final severity. Because each fault enters a different term of Eqs.\ (1)--(3), each leaves a distinct fingerprint across the channels.
+
+\emph{Provenance of the fault ranges.} The \emph{direction} of each signature follows documented mechanisms: CEX erosion of the accelerator grid raises impingement current and eventually allows EBS [4, 18, 19]; neutraliser orifice and keeper erosion raises the coupling voltage and its noise [20]; flakes produce increasingly frequent recycles [11]; feed and RF-circuit losses are generic component degradations. The \emph{magnitudes and growth times} are assumptions of this study and are not traceable to NSTAR or NEXT wear rates. They were chosen so that every fault reaches a clearly abnormal, but not catastrophic, state within one 300\,h run; for example, the erosion index passes the backstreaming margin in about two thirds of grid-erosion runs. Wear is therefore strongly time-compressed relative to life tests lasting $>10^4$\,h. Section~3.5 reports sensitivity to severity ($\times$0.1--1), growth time ($\times$0.25--4), abrupt onsets and noise colour.
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Injected fault classes, their telemetry signatures and the autonomous corrective action. Magnitudes and time constants are assumptions.}\label{tab:faults}
+\begin{tabular}{@{}P{2.0cm}P{3.0cm}P{3.4cm}P{1.1cm}P{2.8cm}P{3.6cm}@{}}
+\toprule
+Fault & Physical mechanism & Injected change (range) & $\tau$ [h] & Signature & Action $\rightarrow$ PPU command\\
+\midrule
+Grid erosion & CEX sputtering enlarges accel.\ apertures & $e_g = s\,r^{1.5}$, $s\in[0.8,1.2]$ & 100--300 & $I_a\uparrow$, $\PRF\uparrow$; late EBS & accel.\ voltage $-$25\,V (SET\_VA)\\
+Neutraliser wear & orifice / keeper erosion & $\Delta V_n = s\,r$, $s\in[2,5]$\,V; noise $\uparrow$ & 50--200 & $V_n\uparrow$, noisier & switch to spare unit (SEL\_NEUTRAL)\\
+Arcing & flakes, grid shorts & rate $0.001\rightarrow[0.02,0.06]$\,min$^{-1}$ & 10--50 & recycles $\uparrow$ & $-$10\,\% beam + HV conditioning\\
+Feed degradation & sublimator / valve & flow loss $s\,r$, $s\in[8,20]$\,\% & 20--150 & $\dot m\downarrow$, $\PRF\uparrow$, $I_a\downarrow$ & heater set point +1\,\textdegree C (FEED\_HEATER)\\
+RF-circuit loss & coil / matching losses & loss $s\,r$, $s\in[8,20]$\,\% & 20--150 & $\PRF\uparrow$ only & $-$10\,\% beam (SET\_BEAM)\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Onboard FDIR pipeline}
+The pipeline (Fig.~\ref{fig:pipe}) separates detection, isolation and recovery so that every decision can be inspected, a precondition for flight acceptance [6, 21]. For each channel $c$ the residual $r_c = y_c - g_c(u,T)$ is formed against the onboard model. During the first 24\,h after arming, an offset $\mu_c$ and a thermal gain $\beta_c$ are fitted by least squares on recycle-free frames, and detection works on
+\begin{equation}
+z_c = (r_c - \mu_c - \beta_c\Delta T)/\sigma_c,
+\end{equation}
+which is set to zero in frames containing a recycle, so that a single arc cannot trigger a drift detector [5, 26]. Three detectors run in parallel on all five channels. (i) A two-sided CUSUM [7, 27], $S_k^+ = \max(0, S_{k-1}^+ + z_k - 0.5)$, alarms at $h = 16.2$. (ii) A steady-state Kalman filter [9] tracks a bias and its drift with gains $K = [5.46\times10^{-3},\,9.97\times10^{-6}]^\top$ and alarms when the bias exceeds 4.80 times its steady-state standard deviation, i.e.\ about $0.35\sigma_c$. (iii) BOCPD [8] keeps a posterior over the time since the last change, truncated to 64 hypotheses with a `no change since arming' bin, and alarms when that bin stays below $10^{-4}$ for 15 frames. Each detector latches its first crossing. Arcing is tested separately by a Poisson CUSUM on recycle counts (healthy rate against 10 times that rate). Because recycle frames are masked out of $z$, only this test can see arcing, so its alarm bypasses the vote: the system alarm is \emph{(at least two of the three drift detectors) OR (arc test)}.
+
+All thresholds were set to 1.1 times the largest statistic seen in 100 healthy training runs (BOCPD: $\min(1.05\times\max, 0.9999)$). False alarms are counted on an independent test set generated with a different random seed, so the threshold-setting runs are never scored. Section~3.2 tests the sensitivity of this rule to the number of calibration runs and to the margin.
+
+Sixty minutes after an alarm, eight features (five signed Kalman biases, log arc score, log variance of $z_{V_n}$ over the last hour, log total absolute bias) are standardised with the training mean and standard deviation and passed to a multinomial logistic-regression classifier [28] (40 weights, 5 biases). It is trained on the ground on the 300 training alarms (60 per class, balanced) by full-batch gradient descent with a small $L_2$ penalty, then quantised to int8: per-tensor symmetric weights (scale $127/\max|W|$) and Q4.4 int8 inputs with int32 accumulation [29, 30], so the flight computer performs only integer inference.
+
+\subsection{Recovery, re-arming and command interface}
+The isolated class selects an action from the rule table (Table~\ref{tab:faults}). Each action is encoded as one or two 8-byte frames sent from the onboard computer to the PPU: sync word 0xEB90, sequence counter, opcode (SET\_VA, SEL\_NEUTRAL, SET\_BEAM, HV\_CONDITION, FEED\_HEATER), a signed 16-bit argument and a CRC-16/CCITT checksum. The PPU re-validates each command and acknowledges it in its next frame. Safety rules bound the autonomy: the accelerator voltage is limited to $-$300\,V and the beam current to 9--17\,mA, at most one action is allowed per 6\,h, a second neutraliser switch is refused, and a fourth action for the same fault class is refused; a refused action puts the system in safe mode [21] (thruster off, waiting for the ground). After an accepted action the detectors are reset and the offsets $\mu_c$ are re-fitted over a 6\,h window, keeping $\beta_c$ and $\sigma_c$ from the first calibration; detection then resumes.
+
+The actions follow established practice. Making the accelerator voltage more negative restores the EBS margin and was used repeatedly by operators of NSTAR-class thrusters as the grid wore [19]; it also increases accelerator-grid erosion [18], which is why the number of steps is bounded and throttling is the fallback. Recycles are caused mainly by flakes and protrusions in the grid gap; throttling lowers the CEX ion flux that produces sputtered material, and high-voltage conditioning (controlled discharges that burn off flakes and whiskers) is the standard remedy for recurring breakdown [3, 11]. In the simulator, one throttle-plus-conditioning action cuts the excess recycle rate to 30\,\%; this plant response, like the others, is an assumption.
+
+\subsection{Embedded implementation}
+The pipeline was prototyped in Python and ported to C99 (about 330 lines, no dynamic memory, no static data; the caller owns all state). Residuals are stored as int16 Q8.8 words, CUSUM sums as int32 Q16.16 and Kalman states as int32 Q8.24 with 64-bit products; BOCPD and the model use single-precision float, supported by the Cortex-M4 floating-point unit [30]. A compile-time switch removes BOCPD, giving a reduced variant in which CUSUM \emph{and} Kalman must agree. Both variants were cross-compiled with arm-none-eabi-gcc 14.2.1 (-Os) for a Cortex-M4F, and their instructions and stack depth were counted while executing on an emulated Cortex-M4 (Unicorn engine). Instruction counts are not cycle counts; latency below is an estimate.
+
+\subsection{Evaluation design}
+A training set (100 healthy runs, 60 per fault), used only for thresholds and classifier training, and an independent test set (100 healthy runs, 100 per fault) were generated. Each run lasts 300\,h at one frame per minute, giving 1,000 runs, $3.0\times10^5$ thruster-hours and $1.8\times10^7$ frames. Two baselines represent current practice: (a) fixed limit checks on each raw channel [5, 6], set as tightly as possible (healthy training extremes plus 10\,\% of their range) with a 3-frame persistence and a 24\,h recycle-count limit; and (b) a ground loop in which the same detectors run on the ground, the alarm becomes visible at the next pass, operators need $D$ hours and the command is uplinked at the following pass, with (pass interval, $D$) = (6\,h, 2\,h), (12\,h, 8\,h) and (24\,h, 24\,h). Ground operators are assumed always correct. Metrics are detection probability $\Pd$, delay from the injected onset, false alarms over all healthy hours, isolation accuracy, and closed-loop damage obtained by re-simulating each run with the chosen actions applied. Robustness conditions (350 or 450 runs each) add AR(1)-correlated sensor noise with the same marginal $\sigma$ (lag-1 correlation $\rho$ = 0.5, 0.8, 0.95), one-frame $\pm8\sigma$ telemetry glitches (probability $10^{-3}$ or $10^{-2}$ per frame and channel), abrupt step faults at 10 and 25\,\% severity, and growth times scaled by 0.25 and 4. For noise conditions, thresholds were also re-derived from 100 healthy runs generated under the same condition, as would be done with representative healthy telemetry.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{fig1_pipeline.png}
+\caption{Onboard FDIR pipeline, executed once per 60\,s telemetry frame. After an accepted action the detectors are re-armed and the offsets re-calibrated.}\label{fig:pipe}
+\end{figure*}
+
+\section{RESULTS AND DISCUSSION}
+\subsection{Detection compared with limit checking}
+The proposed detector found all 500 test faults without a single false alarm in 65,889 healthy hours, bounding the false-alarm rate below 0.046 per 1000\,h at 95\,\% confidence by the rule of three [31] (Table~\ref{tab:det}). Median delays were 3.0\,h for feed degradation, 3.2\,h for RF-circuit loss, 6.7\,h for neutraliser wear, 11.6\,h for arcing and 18.6\,h for grid erosion. Tightly tuned fixed limits also caught every fault, but 9, 1.2, 6.6, 8 and 5 times later, respectively, for neutraliser, arcing, feed, RF and grid faults. The reason is visible in Fig.~\ref{fig:cath}: the orbital temperature swing forces limits wide, whereas subtracting the expected value exposes a drift of a few tenths of a volt within hours. For arcing the gain is small, because counting recycles is already a good test.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{fig2_neutraliser.png}
+\caption{Neutraliser wear seen (a) by a fixed limit and (b) by the FDIR residual, with the CUSUM-AND-Kalman alarm (one simulated run, onset at 60\,h).}\label{fig:cath}
+\end{figure}
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Detection on the test set (100 runs per fault): $\Pd$ [\%] $|$ median delay [h]; false alarms counted over 65,889 healthy hours. Single detectors are combined with the arc test.}\label{tab:det}
+\begin{tabular}{@{}P{4.6cm}cccccc@{}}
+\toprule
+Method & Grid erosion & Neutraliser & Arcing & Feed & RF circuit & False alarms\\
+\midrule
+Fixed limit check (today) & 100 $|$ 92.2 & 100 $|$ 60.2 & 100 $|$ 13.6 & 100 $|$ 19.7 & 100 $|$ 25.8 & 0\\
+CUSUM only & 99 $|$ 18.6 & 100 $|$ 6.5 & 99 $|$ 11.6 & 100 $|$ 2.7 & 100 $|$ 3.0 & 2\\
+Kalman only & 100 $|$ 15.0 & 100 $|$ 5.5 & 100 $|$ 11.6 & 100 $|$ 3.0 & 100 $|$ 3.2 & 0\\
+BOCPD only & 100 $|$ 92.7 & 100 $|$ 59.7 & 100 $|$ 11.6 & 100 $|$ 13.9 & 100 $|$ 34.1 & 0\\
+Any detector, no vote & 99 $|$ 15.0 & 100 $|$ 5.4 & 99 $|$ 11.6 & 100 $|$ 2.6 & 100 $|$ 3.0 & 2\\
+Vote without CUSUM or without Kalman & 100 $|$ 92.7 & 100 $|$ 59.7 & 100 $|$ 11.6 & 100 $|$ 13.9 & 100 $|$ 34.1 & 0\\
+CUSUM AND Kalman (vote without BOCPD) & 100 $|$ 18.6 & 100 $|$ 6.7 & 100 $|$ 11.6 & 100 $|$ 3.0 & 100 $|$ 3.2 & 0\\
+2-of-3 vote + arc test & 100 $|$ 18.6 & 100 $|$ 6.7 & 100 $|$ 11.6 & 100 $|$ 3.0 & 100 $|$ 3.2 & 0\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Does detector fusion help?}
+Table~\ref{tab:det} answers this question for the nominal case only partly. CUSUM alone, or any detector firing on its own, produced two false alarms, which requiring agreement removes at a cost of 0.2--3.6\,h in delay. Removing CUSUM or the Kalman filter forces the vote to wait for BOCPD and multiplies drift-fault delays by 4.6 to 10.7. Removing BOCPD changed nothing: on these gradual faults its piecewise-constant model [8] reacts late, so it never cast the deciding vote. The Kalman filter alone, however, matched the fused detector with equal or shorter delays and no false alarm. Fusion therefore has to earn its place under less favourable conditions, which were tested next.
+
+Two situations separate the configurations (Table~\ref{tab:rob} and the threshold study). First, \emph{uncertain thresholds}. With thresholds taken from random subsets of the healthy training runs and no margin, requiring CUSUM \emph{and} Kalman to agree produced fewer false alarms on the test set than the Kalman filter alone: on average 12.0 against 15.7 with 25 calibration runs (20 random draws), 8.1 against 10.4 with 50 runs, and 0 against 2 with all 100 runs; the 2-of-3 vote gave 14.2, 10.1 and 2. With the 1.1 margin and all 100 runs every configuration was free of false alarms; with only 25--50 runs a 1.25 margin was needed (mean $\le$0.9 false alarms), which with 100 runs lengthens median delays by at most 1.4\,h. Bootstrapping the 100 healthy runs moved the CUSUM and Kalman thresholds by at most 1.6 and 4.2\,\% (5th percentile), so the 1.1 margin covers the sampling spread of 100 runs. Second, \emph{a misbehaving detector}. One-frame telemetry glitches made BOCPD alarm in every run and CUSUM in 13--60\,\% of healthy runs; the Kalman filter, which averages over about three hours, was barely affected. Because BOCPD had already latched, the 2-of-3 vote reduced to `CUSUM or Kalman' and inherited CUSUM's false alarms (26 and 109), whereas CUSUM AND Kalman kept one. Under correlated noise BOCPD false-alarmed in 94--100\,\% of healthy runs even with re-derived thresholds. BOCPD helped only on small abrupt faults, where it cast the deciding vote and advanced alarms by 0.1--0.2\,h.
+
+\emph{Recommended configuration.} The detector that matters most in every condition is the Kalman filter, and CUSUM adds a cheap, structurally different cross-check that lowers false alarms when thresholds are uncertain. BOCPD accounts for about 98\,\% of the instructions and 83\,\% of the state memory (Section~3.6) for a benefit limited to small abrupt faults. The price of requiring CUSUM is a longer delay when the noise is strongly correlated, where the Kalman filter alone is faster. CUSUM AND Kalman is therefore the recommended flight configuration; the full 2-of-3 vote is kept as an option where abrupt faults dominate. The benefit of fusion remains to be confirmed on real telemetry.
+
+\subsection{Isolation and explainability}
+The int8 classifier isolated 497 of 500 detected faults (99.4\,\%), with decisions identical to its float version on all 500 runs; two grid-erosion runs and one feed run were labelled RF-circuit loss, because at isolation time all three were dominated by a rise in $\PRF$. Five-fold cross-validation on the training alarms gave 99\,\% (folds 95--100\,\%). The 60\,min evidence window is a speed--accuracy trade-off: isolating at the alarm gives 98.0\,\%, after 30\,min 98.6\,\%, after 60\,min 99.4\,\%, after 120\,min 99.8\,\% and after 240\,min 100\,\%. Table~\ref{tab:cls} compares the model with the physics quantitatively. Shuffling one feature at a time (permutation importance) shows that the accuracy rests on the $I_a$, $\dot m$, $\PRF$ and $V_n$ biases and on the arc score, while the $I_b$ bias, which the beam-current loop holds constant, carries no information. For every class the largest contribution to the score comes from the channel that the injected physics moves (Table~\ref{tab:faults}), and 17 of 18 checks of the sign of the class-mean feature and of the corresponding weight agree with the expected signature. The exception is the weight of the $\PRF$ bias for feed degradation ($-0.07$): $\PRF$ does rise in feed runs (class mean $+0.64\sigma$), but the model separates feed from RF loss through the falling $\dot m$ and $I_a$ instead. These checks are limited by the fact that train and test data come from the same simulator.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Classifier against the physical signature: class-mean Kalman bias of the expected channel (in $\sigma$), strongest learned weight, and accuracy drop when that feature is shuffled.}\label{tab:cls}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Isolated fault & Strongest evidence (weight) & Class mean & Drop\\
+\midrule
+Grid erosion & $I_a$ bias $\uparrow$ (+3.65) & +0.36 & 0.26\\
+Neutraliser wear & $V_n$ bias $\uparrow$ (+2.27) & +0.55 & 0.14\\
+Arcing & arc score $\uparrow$ (+1.82) & -- & 0.05\\
+Feed degradation & $\dot m$ bias $\downarrow$ ($-$2.78) & $-$0.40 & 0.22\\
+RF-circuit loss & $\PRF$ bias $\uparrow$ (+2.46) & +0.62 & 0.19\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Autonomous recovery, repeated actions and ground-in-the-loop operations}
+With a single action per run, closed-loop re-simulation shows that every action helps: switching the neutraliser removed the 3.4\,V coupling-voltage rise, throttling with conditioning cut recycles from 57 to 18 per day, raising the heater set point reduced the final flow deficit from 14.4\,\% to 3.0\,\%, and throttling kept all RF-degraded runs inside a 40\,W envelope that 58\,\% of unmitigated runs exceeded. A single $-$25\,V correction only delayed backstreaming (67\,\% $\rightarrow$ 49\,\% of runs at end of life), because erosion keeps growing.
+
+To test the re-arming and the safety rules over a whole run, every fault run was re-simulated with all actions applied as the pipeline issued them (Table~\ref{tab:multi}; 100 runs per class). Grid erosion keeps growing after any correction, so the detectors re-alarm. Repeated $-$25\,V steps kept every run free of backstreaming while the thruster operated, but each run used its three permitted actions and then entered safe mode, a median 60\,h after onset, leaving the thruster off for 138\,h of the 300\,h run on average. Repeated throttling reached safe mode equally (64\,h) while losing 29\,N\,s of impulse before it, against 2\,N\,s with voltage steps, so the voltage step is the better first action; going to safe mode at the first diagnosis stopped the thruster after 20\,h. Penalising each voltage step with 20\,\% faster erosion advanced safe mode from 60 to 53\,h and raised backstreaming in the single-action case from 49 to 63\,\% of runs, but did not change the ranking. The rules therefore work as intended: grid erosion is progressive, and after a bounded number of corrections the decision passes to the ground. For feed degradation repeated heater steps removed the remaining out-of-specification time (6.5\,h to 0) without reaching the limit, and the neutraliser case needed one switch. For arcing and RF-circuit loss, however, continuing drift after a successful first action produced further alarms of the same class, which spent the action budget and put 82 and 100\,\% of runs into safe mode, although for RF loss the single action had already kept every run inside the power envelope. A re-arm policy that reports a repeated alarm to the ground instead of acting, when the first action is still effective, is therefore needed before flight. In the C implementation, run on the frames of four closed-loop runs per class, alarms and actions fell on the same frames as in the Python reference; in 4 of the 20 runs one post-re-arm decision picked a neighbouring class with the same rising-$\PRF$ signature, which changed when the action limit was reached.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Repeated actions under the safety rules (6\,h spacing, three actions per class, then safe mode); 100 runs per class. Damage and impulse lost are counted while the thruster operates; safe time is time with the thruster off.}\label{tab:multi}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Fault & Policy & Damage & Safe [h] & Imp.\ [N\,s]\\
+\midrule
+Grid & single $-$25\,V & 32.1\,h EBS & 0 & 6.2\\
+ & repeated $-$25\,V & 0 & 138 & 1.7\\
+ & repeated throttle & 0 & 134 & 29.2\\
+ & safe mode at once & 0 & 178 & 0.2\\
+Arcing & single & 149 recycles & 0 & 63.0\\
+ & repeated & 36 recycles & 79 & 73.2\\
+Feed & single & 6.5\,h & 0 & 0.8\\
+ & repeated & 0 & 0 & 7.6\\
+RF & single & 0 & 0 & 66.1\\
+ & repeated & 0 & 168 & 17.2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Fig.~\ref{fig:ground} compares the same faults handled onboard and through the ground, with one action each. Onboard commands arrived 8--9\,h earlier than with four passes per day and 35--37\,h earlier than with one daily response, without any pass or operator time, whereas each ground intervention costs two passes and 2--24 operator-hours. For slowly growing faults this head start changes little, because damage accrues over days; a fast ground team reaches almost the same damage, and for feed degradation slightly less (4.7 against 6.5 out-of-specification hours). For faults growing ten times faster it matters: neutraliser out-of-specification time fell to zero onboard against 6.8--37.2\,h through the ground, flow-deficit hours were 5.0 against 11.7--39.7\,h, and RF over-power hours 0 against 2.3--18.8\,h. The price is thrust: acting earlier on arcing and RF faults means throttling earlier, losing about 3--12\,N\,s more impulse over the run than the ground cases.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{fig3_ground.png}
+\caption{Onboard FDIR versus ground-in-the-loop operations on the same 500 test faults: (a) median time from onset to corrective command; (b) damage for faults growing ten times faster, as a percentage of the unmitigated case (onboard: 0\,\% for neutraliser and RF faults).}\label{fig:ground}
+\end{figure*}
+
+\subsection{Robustness}
+With all fault severities reduced to 10\,\%, every drift fault was still detected (median 21--69\,h) and 45 of 50 weak arcing faults (3--7 times the nominal rate) were caught, with no false alarms. When the true thermal sensitivities were 1.5 or 2 times those of the onboard model, an offset-only calibration made CUSUM, BOCPD and the 2-of-3 vote alarm in all 100 healthy runs, while the slower Kalman filter stayed free of false alarms; adding the thermal gain $\beta_c$ to Eq.~(4) removed all fused false alarms. Un-modelled periodic effects are thus the main threat, and the self-calibration the main defence.
+
+Table~\ref{tab:rob} summarises the new conditions. Growth time changes the delay roughly in proportion (median 1.5--5.4\,h for four-times-faster faults, 7--57\,h for four-times-slower ones, all detected), and abrupt drift faults at 10--25\,\% severity were detected within a median 0.2--1.0\,h. Correlated noise is the most important result: thresholds derived from white-noise healthy runs produced false alarms in almost every run for all configurations at $\rho\ge0.5$, because the averaging that makes CUSUM and the Kalman filter sensitive also assumes independent samples. With thresholds re-derived from correlated healthy runs, CUSUM, Kalman and their combination recovered (0--3 false alarms), with delays 1.1--1.4 times the nominal ones at $\rho=0.5$. At $\rho=0.95$ the Kalman filter alone took 3.4--4.1 times longer than nominally, whereas CUSUM AND Kalman took 3.5--9 times longer because it waits for CUSUM, which is slowed most by correlated noise. Thresholds must therefore be set on representative healthy telemetry, from ground testing or the first days in orbit, rather than on a simulator with idealised noise. Real PPU telemetry with correlated noise and mode changes may lengthen the delays reported here [22, 23].
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Robustness of the detector configurations (100 healthy and 250 fault runs per condition; arc test included in all). K: Kalman, C$\wedge$K: CUSUM AND Kalman, B: BOCPD. False alarms over all healthy time; delay: range of median delays over the four drift faults. `Re-derived': thresholds from 100 healthy runs under the same condition.}\label{tab:rob}
+\begin{tabular}{@{}llrrrrccc@{}}
+\toprule
+Condition & Thresholds & \multicolumn{4}{c}{False alarms} & \multicolumn{3}{c}{Median delay, drift faults [h]}\\
+ & & K & C$\wedge$K & 2-of-3 & B & K & C$\wedge$K & 2-of-3\\
+\midrule
+Nominal (Table~\ref{tab:det}) & main & 0 & 0 & 0 & 0 & 3.0--15.0 & 3.0--18.6 & 3.0--18.6\\
+Corr.\ noise, $\rho\ge0.5$ & white & 264--350 & 264--350 & 309--350 & 251--350 & -- & -- & --\\
+Corr.\ noise, $\rho=0.5$ & re-derived & 0 & 0 & 1 & 251 & 4.0--18.2 & 4.0--20.6 & 3.9--19.3\\
+Corr.\ noise, $\rho=0.8$ & re-derived & 3 & 3 & 3 & 350 & 5.5--24.9 & 5.6--24.9 & 5.5--24.2\\
+Corr.\ noise, $\rho=0.95$ & re-derived & 0 & 0 & 0 & 350 & 10.8--50.4 & 25.0--65.8 & 10.8--50.4\\
+Glitches, $10^{-3}$/frame & main & 1 & 1 & 26 & 350 & 2.9--15.0 & 3.2--18.8 & 2.8--14.9\\
+Glitches, $10^{-2}$/frame & main & 1 & 1 & 109 & 350 & 3.8--16.2 & 3.9--19.2 & 3.5--16.2\\
+Step faults, 25\,\% & main & 0 & 0 & 0 & 0 & 0.2--0.4 & 0.2--0.4 & 0.2--0.3\\
+Step faults, 10\,\% & main & 0 & 0 & 0 & 0 & 0.5--1.0 & 0.5--1.0 & 0.3--0.8\\
+Growth time $\times$4 & main & 0 & 0 & 0 & 0 & 6.7--44.0 & 8.2--57.2 & 8.2--57.2\\
+Growth time $\times$0.25 & main & 1 & 1 & 1 & 1 & 1.5--5.2 & 1.5--5.4 & 1.5--5.4\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Embedded footprint and quantisation}
+Table~\ref{tab:fp} gives the estimated footprint of both variants. The full pipeline needs about 6.8\,kB of flash including the maths library and 3.6\,kB of RAM including stack; its costliest frame, which runs the classifier, executes 42,945 instructions, i.e.\ 0.5--0.8\,ms per minute of telemetry at 80\,MHz and one to 1.5 cycles per instruction, a duty cycle below $1.4\times10^{-5}$. About 69\,\% of the instructions of a steady-state frame are spent in the exponential function (\texttt{expf} and its helpers) inside BOCPD. Without BOCPD, the state shrinks from 3,072 to 512\,B and a steady-state frame from about 41,300 to about 920 instructions (45 times fewer), with identical alarms, isolation and actions in the host test runs. Fixed-point and int8 arithmetic left every detection rate, false-alarm count and the isolation accuracy unchanged; fixed-point alarm times were identical to float in 596 of 600 test runs (CUSUM saturation shifted the others), the C build reproduced the Python reference alarm times and actions in all 20 compared runs, and float32 BOCPD probabilities stayed within $9.3\times10^{-5}$ of float64. Latency and power are emulation estimates still to be measured on hardware.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Estimated footprint on an ARM Cortex-M4F (arm-none-eabi-gcc 14.2.1, -Os; instruction counts from emulation).}\label{tab:fp}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Item & Full & CUSUM+Kalman\\
+\midrule
+FDIR code + constant tables & 3,712\,B & 2,224\,B\\
+Full image incl.\ maths library & 6,692\,B & 4,580\,B\\
+State RAM & 3,072\,B & 512\,B\\
+Peak stack (emulated) & 552\,B & 232\,B\\
+Command encoder & 332\,B & 332\,B\\
+Instructions per frame (median) & 41,273 & 917\\
+Instructions, isolation frame & 42,945 & 2,562\\
+Estimated time at 80\,MHz & 0.52--0.81\,ms & 11--48\,\textmu s\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Limitations and validation pathway}
+All results rest on simulated telemetry, assumed fault magnitudes and growth times, an assumed plant response to each command, single faults and continuous firing. The 99.4\,\% isolation accuracy reflects well-separated synthetic signatures from the same simulator used for training and should not be read as a flight accuracy. The correlated-noise results show that thresholds must be set on representative healthy telemetry; thresholds derived from a white-noise simulator would not transfer. Latency and power are not measured. The next steps are, in order: (1) replay of digitised NSTAR and NEXT trends (accelerator current, EBS margin) through the pipeline; (2) hardware-in-the-loop runs of the C code on a Cortex-M4 board fed by the simulator, with cycle counts from the DWT counter and supply-current measurement; (3) evaluation on ground-test telemetry of an iodine RF thruster, including mode changes and concurrent faults; and (4) flight.
+
+\section{CONCLUSIONS}
+A fully onboard FDIR pipeline for CubeSat-class RF ion thrusters was designed, implemented in C and evaluated on 300,000 simulated thruster-hours as a feasibility study. It detected every injected fault without false alarms, 5 to 9 times sooner than fixed limits for drift faults, identified the fault in 99.4\,\% of cases with an interpretable int8 classifier whose evidence matches the injected physics, and issued safety-checked commands 8--37\,h earlier than ground-in-the-loop operations. Re-arming with bounded repeated actions kept grid erosion free of backstreaming until control passed to the ground, but also showed that same-class re-alarms after an effective action must be reported rather than acted on.
+Of the three detectors, the Kalman filter carried the detection and BOCPD contributed only on small abrupt faults while being the least robust under correlated noise; a CUSUM-and-Kalman configuration is recommended, needing an estimated 2.2\,kB of code, 0.5\,kB of state and under 50\,\textmu s per frame. Closed-loop thruster health management therefore appears feasible within a CubeSat computing budget; real-data replay, hardware measurement and concurrent-fault isolation are the next steps.
+
+\section*{ACKNOWLEDGEMENTS}
+No external funding was received. The simulator, FDIR implementation (Python and C), analysis scripts, result files and run logs are openly available at \url{https://github.com/siddharthpaul2005/fidr_research}.
+
+\section*{REFERENCES}
+{\footnotesize
+\begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
+\item M. Tsay et al., Proc.\ 30th Annual AIAA/USU Conf.\ Small Satellites (Utah State University, Logan, 2016).
+\item Busek Co.\ Inc., BIT-3 RF Ion Thruster, product datasheet v1.0 (Busek, Natick, 2021).
+\item D. M. Goebel, I. Katz, I. G. Mikellides, \emph{Fundamentals of Electric Propulsion}, 2nd ed.\ (Wiley, Hoboken, 2023).
+\item R. Shastry et al., Proc.\ 33rd Int.\ Electric Propulsion Conf.\ (ERPS, Washington, D.C., 2013), IEPC-2013-121.
+\item R. Isermann, \emph{Fault-Diagnosis Systems: An Introduction from Fault Detection to Fault Tolerance} (Springer, Berlin, 2006).
+\item A. Zolghadri, Prog.\ Aerosp.\ Sci.\ 53, 18--29 (2012).
+\item E. S. Page, Biometrika 41, 100--115 (1954).
+\item R. P. Adams, D. J. C. MacKay, arXiv:0710.3742 (2007).
+\item R. E. Kalman, J.\ Basic Eng.\ 82, 35--45 (1960).
+\item J. L. Van Noord, Proc.\ 43rd AIAA/ASME/SAE/ASEE Joint Propulsion Conf.\ \& Exhibit (AIAA, Reston, 2007), AIAA 2007-5274.
+\item J. R. Brophy et al., \emph{Ion Propulsion System (NSTAR) DS1 Technology Validation Report} (Jet Propulsion Laboratory, Pasadena, 2000).
+\item I. Levchenko et al., Appl.\ Phys.\ Rev.\ 5, 011104 (2018).
+\item D. Krejci, P. Lozano, Proc.\ IEEE 106, 362--378 (2018).
+\item A. Poghosyan, A. Golkar, Prog.\ Aerosp.\ Sci.\ 88, 59--83 (2017).
+\item S. Mazouffre, Plasma Sources Sci.\ Technol.\ 25, 033002 (2016).
+\item K. Holste et al., Rev.\ Sci.\ Instrum.\ 91, 061101 (2020).
+\item D. Rafalskyi et al., Nature 599, 411--415 (2021).
+\item J. R. Anderson et al., Proc.\ 35th AIAA/ASME/SAE/ASEE Joint Propulsion Conf.\ (AIAA, Reston, 1999), AIAA-99-2857.
+\item J. R. Anderson, A. Sengupta, J. R. Brophy, Proc.\ 40th AIAA/ASME/SAE/ASEE Joint Propulsion Conf.\ (AIAA, Reston, 2004), AIAA 2004-3610.
+\item I. G. Mikellides, I. Katz, J.\ Propuls.\ Power 24, 855--865 (2008).
+\item A. Wander, R. F\"orstner, Proc.\ 63rd Int.\ Astronautical Congress (IAF, Naples, 2012), IAC-12.D1.4.9.
+\item K. Hundman et al., Proc.\ 24th ACM SIGKDD Int.\ Conf.\ Knowledge Discovery \& Data Mining (ACM, London, 2018), 387--395.
+\item K. Kotowski et al., arXiv:2406.17826 (2024).
+\item P. Chabert et al., Phys.\ Plasmas 19, 073512 (2012).
+\item P. Grondein et al., Phys.\ Plasmas 23, 033514 (2016).
+\item I. Hwang et al., IEEE Trans.\ Control Syst.\ Technol.\ 18, 636--653 (2010).
+\item M. Basseville, I. V. Nikiforov, \emph{Detection of Abrupt Changes: Theory and Application} (Prentice Hall, Englewood Cliffs, 1993).
+\item C. M. Bishop, \emph{Pattern Recognition and Machine Learning} (Springer, New York, 2006).
+\item B. Jacob et al., Proc.\ IEEE/CVF Conf.\ Computer Vision and Pattern Recognition (IEEE, Salt Lake City, 2018), 2704--2713.
+\item L. Lai, N. Suda, V. Chandra, arXiv:1801.06601 (2018).
+\item J. A. Hanley, A. Lippman-Hand, JAMA 249, 1743--1745 (1983).
+\end{enumerate}}
+\end{document}

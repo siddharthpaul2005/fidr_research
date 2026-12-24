@@ -1,0 +1,78 @@
+    GRID/single/k0.0: round 1, new actions 100, safe 0
+  GRID single kappa=0.0: damage 32.1 (hours with electron backstreaming), impulse lost 6.2 N s, actions 1.00 {1: 100}, safe 0, EBS final10h 0.49
+    GRID/repeat/k0.0: round 1, new actions 100, safe 0
+    GRID/repeat/k0.0: round 2, new actions 100, safe 0
+    GRID/repeat/k0.0: round 3, new actions 100, safe 0
+    GRID/repeat/k0.0: round 4, new actions 12, safe 88
+    GRID/repeat/k0.0: round 5, new actions 1, safe 99
+    GRID/repeat/k0.0: round 6, new actions 0, safe 100
+  GRID repeat kappa=0.0: damage 0.0 (hours with electron backstreaming), impulse lost 1.7 N s, actions 3.13 {3: 88, 4: 11, 5: 1}, safe 100, EBS final10h 0.00
+    GRID/throttle/k0.0: round 1, new actions 100, safe 0
+    GRID/throttle/k0.0: round 2, new actions 100, safe 0
+    GRID/throttle/k0.0: round 3, new actions 100, safe 0
+    GRID/throttle/k0.0: round 4, new actions 21, safe 79
+    GRID/throttle/k0.0: round 5, new actions 9, safe 91
+    GRID/throttle/k0.0: round 6, new actions 5, safe 95
+    GRID/throttle/k0.0: round 7, new actions 2, safe 98
+    GRID/throttle/k0.0: round 8, new actions 1, safe 99
+    GRID/throttle/k0.0: round 9, new actions 0, safe 100
+  GRID throttle kappa=0.0: damage 0.0 (hours with electron backstreaming), impulse lost 29.2 N s, actions 3.38 {3: 79, 4: 12, 5: 4, 6: 3, 7: 1, 8: 1}, safe 100, EBS final10h 0.00
+    GRID/safe/k0.0: round 1, new actions 4, safe 96
+    GRID/safe/k0.0: round 2, new actions 0, safe 100
+  GRID safe kappa=0.0: damage 0.0 (hours with electron backstreaming), impulse lost 0.2 N s, actions 0.04 {0: 96, 1: 4}, safe 100, EBS final10h 0.00
+    GRID/single/k0.2: round 1, new actions 100, safe 0
+  GRID single kappa=0.2: damage 44.6 (hours with electron backstreaming), impulse lost 7.8 N s, actions 1.00 {1: 100}, safe 0, EBS final10h 0.63
+    GRID/repeat/k0.2: round 1, new actions 100, safe 0
+    GRID/repeat/k0.2: round 2, new actions 100, safe 0
+    GRID/repeat/k0.2: round 3, new actions 100, safe 0
+    GRID/repeat/k0.2: round 4, new actions 11, safe 89
+    GRID/repeat/k0.2: round 5, new actions 2, safe 98
+    GRID/repeat/k0.2: round 6, new actions 0, safe 100
+  GRID repeat kappa=0.2: damage 0.0 (hours with electron backstreaming), impulse lost 1.6 N s, actions 3.13 {3: 89, 4: 9, 5: 2}, safe 100, EBS final10h 0.00
+    GRID/throttle/k0.2: round 1, new actions 100, safe 0
+    GRID/throttle/k0.2: round 2, new actions 100, safe 0
+    GRID/throttle/k0.2: round 3, new actions 100, safe 0
+    GRID/throttle/k0.2: round 4, new actions 21, safe 79
+    GRID/throttle/k0.2: round 5, new actions 9, safe 91
+    GRID/throttle/k0.2: round 6, new actions 5, safe 95
+    GRID/throttle/k0.2: round 7, new actions 2, safe 98
+    GRID/throttle/k0.2: round 8, new actions 1, safe 99
+    GRID/throttle/k0.2: round 9, new actions 0, safe 100
+  GRID throttle kappa=0.2: damage 0.0 (hours with electron backstreaming), impulse lost 29.2 N s, actions 3.38 {3: 79, 4: 12, 5: 4, 6: 3, 7: 1, 8: 1}, safe 100, EBS final10h 0.00
+    GRID/safe/k0.2: round 1, new actions 4, safe 96
+    GRID/safe/k0.2: round 2, new actions 0, safe 100
+  GRID safe kappa=0.2: damage 0.0 (hours with electron backstreaming), impulse lost 0.2 N s, actions 0.04 {0: 96, 1: 4}, safe 100, EBS final10h 0.00
+    CATH/single/k0.0: round 1, new actions 100, safe 0
+  CATH single kappa=0.0: damage 0.0 (hours with V_n > 1 V above nominal), impulse lost 0.0 N s, actions 1.00 {1: 100}, safe 0
+    CATH/repeat/k0.0: round 1, new actions 100, safe 0
+    CATH/repeat/k0.0: round 2, new actions 1, safe 0
+    CATH/repeat/k0.0: round 3, new actions 0, safe 0
+  CATH repeat kappa=0.0: damage 0.0 (hours with V_n > 1 V above nominal), impulse lost 0.4 N s, actions 1.01 {1: 99, 2: 1}, safe 0
+    ARC/single/k0.0: round 1, new actions 100, safe 0
+  ARC single kappa=0.0: damage 148.6 (recycles (arcs) after onset), impulse lost 63.0 N s, actions 1.00 {1: 100}, safe 0
+    ARC/repeat/k0.0: round 1, new actions 100, safe 0
+    ARC/repeat/k0.0: round 2, new actions 100, safe 0
+    ARC/repeat/k0.0: round 3, new actions 92, safe 0
+    ARC/repeat/k0.0: round 4, new actions 38, safe 46
+    ARC/repeat/k0.0: round 5, new actions 14, safe 68
+    ARC/repeat/k0.0: round 6, new actions 5, safe 77
+    ARC/repeat/k0.0: round 7, new actions 1, safe 81
+    ARC/repeat/k0.0: round 8, new actions 0, safe 82
+  ARC repeat kappa=0.0: damage 36.3 (recycles (arcs) after onset), impulse lost 73.2 N s, actions 3.50 {2: 8, 3: 54, 4: 24, 5: 9, 6: 4, 7: 1}, safe 82
+    FEED/single/k0.0: round 1, new actions 100, safe 0
+  FEED single kappa=0.0: damage 6.5 (hours with flow deficit > 5 %), impulse lost 0.8 N s, actions 1.00 {1: 100}, safe 0
+    FEED/repeat/k0.0: round 1, new actions 100, safe 0
+    FEED/repeat/k0.0: round 2, new actions 100, safe 0
+    FEED/repeat/k0.0: round 3, new actions 97, safe 0
+    FEED/repeat/k0.0: round 4, new actions 11, safe 0
+    FEED/repeat/k0.0: round 5, new actions 0, safe 0
+  FEED repeat kappa=0.0: damage 0.0 (hours with flow deficit > 5 %), impulse lost 7.6 N s, actions 3.08 {2: 3, 3: 86, 4: 11}, safe 0
+    RF/single/k0.0: round 1, new actions 100, safe 0
+  RF single kappa=0.0: damage 0.0 (hours above 40 W RF power), impulse lost 66.1 N s, actions 1.00 {1: 100}, safe 0
+    RF/repeat/k0.0: round 1, new actions 100, safe 0
+    RF/repeat/k0.0: round 2, new actions 100, safe 0
+    RF/repeat/k0.0: round 3, new actions 100, safe 0
+    RF/repeat/k0.0: round 4, new actions 7, safe 93
+    RF/repeat/k0.0: round 5, new actions 1, safe 99
+    RF/repeat/k0.0: round 6, new actions 0, safe 100
+  RF repeat kappa=0.0: damage 0.0 (hours above 40 W RF power), impulse lost 17.2 N s, actions 3.08 {3: 93, 4: 6, 5: 1}, safe 100

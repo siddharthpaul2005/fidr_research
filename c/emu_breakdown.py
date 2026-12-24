@@ -16,4 +16,4 @@ def hk(u,addr,size,ud):
 uc.reg_write(UC_ARM_REG_SP, SP0); uc.reg_write(UC_ARM_REG_LR, STOP|1)
 h=uc.hook_add(UC_HOOK_CODE,hk); uc.ctl_flush_tb(); uc.emu_start(syms["bench_step"]|1, STOP)
 tot=sum(by.values()); print(tot, sorted(by.items(), key=lambda x:-x[1]))
-json.dump(dict(total=tot, by=by), open('emu_breakdown.json','w'))
+json.dump(dict(total=tot, by=by), open(f'emu_breakdown{OUT_TAG}.json','w'))

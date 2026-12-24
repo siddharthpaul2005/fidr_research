@@ -1,0 +1,36 @@
+== full
+   text	   data	    bss	    dec	    hex	filename
+   3712	      0	      0	   3712	    e80	full/fdir.o
+   6692	     92	   3108	   9892	   26a4	full/bench.elf
+../fdir.c:33:6:fdir_init	16	static
+../fdir.c:47:6:fdir_rearm	24	static
+../fdir.c:106:6:fdir_detect_z	352	static
+../fdir.c:192:15:fdir_step	176	static
+../fdir.c:240:7:fdir_dbg_cusum	8	static
+../fdir.c:249:7:fdir_dbg_kf	0	static
+../fdir.c:255:7:fdir_dbg_bocpd	24	static
+   text	   data	    bss	    dec	    hex	filename
+    332	      0	      0	    332	    14c	full/fdir_cmd.o
+../fdir_cmd.c:3:6:cmd_init	0	static
+../fdir_cmd.c:10:10:crc16_ccitt	16	static
+../fdir_cmd.c:20:13:frame	16	static
+../fdir_cmd.c:28:12:throttle	8	static
+../fdir_cmd.c:37:5:cmd_encode	24	static
+== nobocpd
+   text	   data	    bss	    dec	    hex	filename
+   2224	      0	      0	   2224	    8b0	nobocpd/fdir.o
+   4580	     92	    548	   5220	   1464	nobocpd/bench.elf
+../fdir.c:33:6:fdir_init	8	static
+../fdir.c:47:6:fdir_rearm	16	static
+../fdir.c:106:6:fdir_detect_z	48	static
+../fdir.c:192:15:fdir_step	176	static
+../fdir.c:240:7:fdir_dbg_cusum	8	static
+../fdir.c:249:7:fdir_dbg_kf	0	static
+../fdir.c:255:7:fdir_dbg_bocpd	0	static
+   text	   data	    bss	    dec	    hex	filename
+    332	      0	      0	    332	    14c	nobocpd/fdir_cmd.o
+../fdir_cmd.c:3:6:cmd_init	0	static
+../fdir_cmd.c:10:10:crc16_ccitt	16	static
+../fdir_cmd.c:20:13:frame	16	static
+../fdir_cmd.c:28:12:throttle	8	static
+../fdir_cmd.c:37:5:cmd_encode	24	static

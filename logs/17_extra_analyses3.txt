@@ -1,0 +1,32 @@
+training set
+  NOM: 100 runs in 31.9s
+  GRID: 60 runs in 20.0s
+  CATH: 60 runs in 21.6s
+  ARC: 60 runs in 20.4s
+  FEED: 60 runs in 20.3s
+  RF: 60 runs in 22.2s
+test set
+  NOM: 100 runs in 30.8s
+  GRID: 100 runs in 31.3s
+  CATH: 100 runs in 32.5s
+  ARC: 100 runs in 34.4s
+  FEED: 100 runs in 32.6s
+  RF: 100 runs in 37.2s
+  n_cal=25 margin=1.0: FA KF/CK/VOTE mean 15.70/12.00/14.15 (reps with FA 20/14/20 of 20)
+  n_cal=25 margin=1.1: FA KF/CK/VOTE mean 6.60/6.35/7.10 (reps with FA 15/13/17 of 20)
+  n_cal=25 margin=1.25: FA KF/CK/VOTE mean 0.90/0.90/0.90 (reps with FA 10/10/10 of 20)
+  n_cal=50 margin=1.0: FA KF/CK/VOTE mean 10.35/8.05/10.10 (reps with FA 20/11/20 of 20)
+  n_cal=50 margin=1.1: FA KF/CK/VOTE mean 3.25/3.15/3.20 (reps with FA 11/9/10 of 20)
+  n_cal=50 margin=1.25: FA KF/CK/VOTE mean 0.20/0.20/0.20 (reps with FA 4/4/4 of 20)
+  n_cal=100 margin=1.0: FA KF/CK/VOTE mean 2.00/0.00/2.00 (reps with FA 1/0/1 of 1)
+  n_cal=100 margin=1.1: FA KF/CK/VOTE mean 0.00/0.00/0.00 (reps with FA 0/0/0 of 1)
+  n_cal=100 margin=1.25: FA KF/CK/VOTE mean 0.00/0.00/0.00 (reps with FA 0/0/0 of 1)
+  classifier: {'GRID': 60, 'CATH': 60, 'ARC': 60, 'FEED': 60, 'RF': 60} test acc 0.994 cv [1.   1.   1.   1.   0.95]
+  window 0 min: int8 acc 0.980 (10 errors)
+  window 15 min: int8 acc 0.976 (12 errors)
+  window 30 min: int8 acc 0.986 (7 errors)
+  window 60 min: int8 acc 0.994 (3 errors)
+  window 120 min: int8 acc 0.998 (1 errors)
+  window 240 min: int8 acc 1.000 (0 errors)
+  permutation importance: {'bias Ib': 0.0, 'bias Ia': 0.259, 'bias Prf': 0.194, 'bias mdot': 0.215, 'bias Vn': 0.142, 'arc score': 0.051, 'Vn noise': 0.002, 'total drift': 0.013}
+  signature sign agreement: 17 / 18 {'GRID': 'bias Ia', 'CATH': 'bias Vn', 'ARC': 'arc score', 'FEED': 'bias mdot', 'RF': 'bias Prf'}

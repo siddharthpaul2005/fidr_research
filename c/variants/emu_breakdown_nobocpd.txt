@@ -1,0 +1,2 @@
+CPACR write: name 'UC_ARM_REG_CPACR' is not defined
+921 [('fdir_detect_z', 652), ('fdir_step', 172), ('__ieee754_expf', 63), ('expf', 19), ('bench_step', 9), ('finitef', 6)]

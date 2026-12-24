@@ -688,6 +688,32 @@ arm-none-eabi-gcc $ARM -fstack-usage -c fdir_cmd.c
 
 (Redefine `ARM` as in step 7 if you are in a new shell.) Expected: the frames and safety checks in [4.9](#49-command-frame-format-and-safety-rules), and `330  0  0  330  14a fdir_cmd.o`.
 
+### Step 12 – revision experiments after review (December 2026, `logs/16`–`19`)
+
+These were added to answer the NAPC 2027 reviews. The revised paper and the point-by-point response are in [`paper/`](paper/). A short step-by-step guide is in [`RUN_GUIDE.md`](RUN_GUIDE.md).
+
+```bash
+python robustness.py         > logs/16_robustness.txt          # correlated noise, glitches, steps, growth rate; 6 detector configs
+python extra_analyses3.py    > logs/17_extra_analyses3.txt     # threshold bootstrap + calibration-size grid; classifier CV, window sweep, importance
+python closed_loop_multi.py  > logs/18_closed_loop_multi.txt   # re-arming and repeated actions under the 6 h / 3-action rules
+python sensitivity_noreg.py  > logs/19_sensitivity_noreg.txt   # recreates sensitivity_noreg.json (offset-only calibration)
+python paper_figures.py                                       # Figs 1-3 of the revised paper -> paper/
+(cd paper && ~/tools/tectonic/tectonic -X compile napc2027_fdir_revised.tex)   # paper PDF
+cd c/variants
+bash build_variants.sh       # full and -DFDIR_NO_BOCPD builds -> build_sizes.txt
+bash emu_variants.sh         # emulated instruction counts and stack for both
+bash host_check.sh           # both builds reproduce the demo alarms/actions -> host_check.txt
+python make_frames_closedloop.py && bash host_rearm_check.sh   # C re-arm vs Python -> host_rearm_check.txt
+```
+
+What changed in the code:
+
+- `thruster_sim.simulate()` takes `noise_rho` (AR(1) noise, same marginal σ), `glitch_p`/`glitch_amp` (one-frame outliers), and a multi-action recovery mode `recovery=dict(events=[(t, action), ...])`. The default call is unchanged: `run_experiments.py` reproduces `results.json` exactly.
+- `c/fdir.c` adds `fdir_rearm()`. It resets the detectors and re-fits the offsets over a 6 h window after each accepted action, as described in the paper. It also adds a compile-time switch, `-DFDIR_NO_BOCPD`, for the CUSUM AND Kalman variant. `c/host_rearm.c` drives the re-arm with the per-class action limits.
+- `c/emu_count.py` and `c/emu_breakdown.py` take an optional ELF path and output tag.
+
+The results summary is in [`c/variants/RESULTS_A3.md`](c/variants/RESULTS_A3.md) (footprint), and the JSON files are `robustness.json`, `extra_analyses3.json` and `closed_loop_multi.json`.
+
 ### Runtime overview
 
 | Step | Script | Log | Runtime (logged machine) |

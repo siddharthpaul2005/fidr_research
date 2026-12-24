@@ -11,6 +11,9 @@
 #define CAL_N      1440u            /* 24 h self-calibration */
 #endif
 #define ISO_WIN    60
+#ifndef FDIR_REARM_N
+#define FDIR_REARM_N 360u           /* 6 h offset re-calibration after an action */
+#endif
 #define BO_PERSIST 15
 #define VA_LIMIT   (-300.0f)
 
@@ -30,12 +33,33 @@ static void nominal_model(float tp, float g[FDIR_NCH])
 void fdir_init(fdir_t *f)
 {
     memset(f, 0, sizeof(*f));
+#ifndef FDIR_NO_BOCPD
     for (int c = 0; c < FDIR_NCH; c++) {
         for (int r = 0; r < FDIR_R; r++) f->lp[c][r] = -INFINITY;
         f->lp[c][0] = 0.0f;
     }
+#endif
     f->t_cusum = f->t_kf = f->t_bocpd = f->t_arc = f->t_alarm = -1;
     f->isolated_class = 0xFF;
+    f->t_det = CAL_N; f->t_seg = 0;
+}
+
+void fdir_rearm(fdir_t *f)
+{
+    for (int c = 0; c < FDIR_NCH; c++) {
+        f->sp[c] = f->sn[c] = 0; f->kb[c] = f->kd[c] = 0;
+#ifndef FDIR_NO_BOCPD
+        for (int r = 0; r < FDIR_R; r++) { f->lp[c][r] = -INFINITY; f->s[c][r] = 0.0f; }
+        f->lp[c][0] = 0.0f;
+#endif
+        /* the action frame itself is the first frame of the re-calibration window */
+        f->rc_sw[c] = f->rec_last ? 0.0f : 1.0f;
+        f->rc_sy[c] = f->rec_last ? 0.0f : f->e_last[c];
+    }
+    f->arc = 0.0f; f->bo_run = 0;
+    f->t_cusum = f->t_kf = f->t_bocpd = f->t_arc = f->t_alarm = -1;
+    f->isolated_class = 0xFF; f->action = 0;
+    f->t_det = f->t_seg = (f->t - 1u) + FDIR_REARM_N;   /* f->t - 1 = action frame */
 }
 
 /* ---------------- detectors on one normalised residual vector ----------- */
@@ -44,6 +68,7 @@ static inline int32_t sat32(int64_t x)
     return x > INT32_MAX ? INT32_MAX : (x < INT32_MIN ? INT32_MIN : (int32_t)x);
 }
 
+#ifndef FDIR_NO_BOCPD
 static void bocpd_channel(float *lp, float *s, float x, uint32_t nbase)
 {
     float joint[FDIR_R];
@@ -76,6 +101,7 @@ static void bocpd_channel(float *lp, float *s, float x, uint32_t nbase)
     lp[0] = BO_LOG_H;                                 /* lse + logH - lse */
     s[0] = 0.0f;
 }
+#endif
 
 void fdir_detect_z(fdir_t *f, const float z[FDIR_NCH], uint8_t n_recycle)
 {
@@ -102,10 +128,12 @@ void fdir_detect_z(fdir_t *f, const float z[FDIR_NCH], uint8_t n_recycle)
         f->kd[c] = sat32((int64_t)f->kd[c] + (((int64_t)nu * KF_K1_Q40 + (1LL << 39)) >> 40));
         int32_t ab = f->kb[c] < 0 ? -f->kb[c] : f->kb[c];
         if (ab > kb_max) kb_max = ab;
+#ifndef FDIR_NO_BOCPD
         /* BOCPD float32 */
-        bocpd_channel(f->lp[c], f->s[c], zf, f->t);
-        float pr = (f->t >= FDIR_R) ? -expm1f(f->lp[c][FDIR_R - 1]) : 0.0f;
+        bocpd_channel(f->lp[c], f->s[c], zf, f->t - f->t_seg);
+        float pr = (f->t - f->t_seg >= FDIR_R) ? -expm1f(f->lp[c][FDIR_R - 1]) : 0.0f;
         if (pr > bo_max) bo_max = pr;
+#endif
         if (c == 4) { f->vn_q[f->vn_i] = (int16_t)zq; f->vn_i = (f->vn_i + 1) % FDIR_VWIN; }
     }
     /* Poisson CUSUM on recycle count */
@@ -114,12 +142,16 @@ void fdir_detect_z(fdir_t *f, const float z[FDIR_NCH], uint8_t n_recycle)
     /* threshold logic (latched first crossings) */
     const int32_t t = (int32_t)f->t;
     f->bo_run = (bo_max > THR_BOCPD) ? (uint16_t)(f->bo_run + 1) : 0;
-    if (f->t >= CAL_N) {
+    if (f->t >= f->t_det) {
         if (f->t_cusum < 0 && cs_max > THR_CUSUM_Q16) f->t_cusum = t;
         if (f->t_kf < 0 && kb_max > THR_KF_Q24) f->t_kf = t;
         if (f->t_bocpd < 0 && f->bo_run >= BO_PERSIST) f->t_bocpd = t;
         if (f->t_arc < 0 && f->arc > THR_ARC) f->t_arc = t;
+#ifndef FDIR_NO_BOCPD
         int votes = (f->t_cusum >= 0) + (f->t_kf >= 0) + (f->t_bocpd >= 0);
+#else   /* reduced variant: CUSUM AND Kalman must both have latched */
+        int votes = (f->t_cusum >= 0) + (f->t_kf >= 0);
+#endif
         if (f->t_alarm < 0 && (votes >= 2 || f->t_arc >= 0)) f->t_alarm = t;
     }
     f->t++;
@@ -180,6 +212,17 @@ fdir_action_t fdir_step(fdir_t *f, const fdir_frame_t *y, float va_cmd_V)
             f->inv_sd[c] = 1.0f / sqrtf(sse / f->c_sw[c]);
         }
         z[c] = (f->t >= CAL_N) ? (r[c] - f->mu[c] - f->beta[c] * dT) * f->inv_sd[c] : 0.0f;
+        f->e_last[c] = r[c] - f->beta[c] * dT;
+    }
+    f->rec_last = y->n_recycle;
+    if (f->t_seg > CAL_N && f->t < f->t_seg) {        /* re-calibration window after an action */
+        for (int c = 0; c < FDIR_NCH; c++)
+            if (!y->n_recycle) { f->rc_sw[c] += 1.0f; f->rc_sy[c] += f->e_last[c]; }
+        if (f->t + 1u == f->t_seg)
+            for (int c = 0; c < FDIR_NCH; c++)
+                if (f->rc_sw[c] > 0.0f) f->mu[c] = f->rc_sy[c] / f->rc_sw[c];
+        f->t++;
+        return ACT_NONE;
     }
     fdir_detect_z(f, z, y->n_recycle);
 
@@ -212,6 +255,10 @@ float fdir_dbg_kf(const fdir_t *f)
 float fdir_dbg_bocpd(const fdir_t *f)
 {
     float m = 0;
+#ifndef FDIR_NO_BOCPD
     for (int c = 0; c < FDIR_NCH; c++) { float p = -expm1f(f->lp[c][FDIR_R - 1]); if (p > m) m = p; }
+#else
+    (void)f;
+#endif
     return m;
 }

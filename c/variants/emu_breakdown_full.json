@@ -1,0 +1,1 @@
+{"total": 41258, "by": {"bench_step": 9, "fdir_step": 173, "expf": 6194, "__ieee754_expf": 20343, "finitef": 1956, "fdir_detect_z": 11438, "logf": 120, "__ieee754_logf": 610, "log1pf": 220, "expm1f": 195}}

@@ -1,0 +1,7 @@
+../fdir.c:33:6:fdir_init	16	static
+../fdir.c:47:6:fdir_rearm	24	static
+../fdir.c:106:6:fdir_detect_z	352	static
+../fdir.c:192:15:fdir_step	176	static
+../fdir.c:240:7:fdir_dbg_cusum	8	static
+../fdir.c:249:7:fdir_dbg_kf	0	static
+../fdir.c:255:7:fdir_dbg_bocpd	24	static

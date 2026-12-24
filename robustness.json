@@ -1,0 +1,2492 @@
+{
+ "rho0.5": {
+  "config": {
+   "sim_kw": {
+    "noise_rho": 0.5
+   },
+   "n_test": {
+    "NOM": 100,
+    "GRID": 50,
+    "CATH": 50,
+    "ARC": 50,
+    "FEED": 50,
+    "RF": 50
+   }
+  },
+  "thr_recal": {
+   "CUSUM": 49.5117301940918,
+   "KF": 7.867547512054443,
+   "BOCPD": 0.9999,
+   "ARC": 10.33771801146724
+  },
+  "main_thr": {
+   "detection": {
+    "GRID": {
+     "CUSUM": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "KF": {
+      "pd": 0.26,
+      "delay_med_h": 10.779499636380297
+     },
+     "BOCPD": {
+      "pd": 0.4,
+      "delay_med_h": 22.138188043283876
+     },
+     "CK": {
+      "pd": 0.26,
+      "delay_med_h": 10.779499636380297
+     },
+     "VOTE": {
+      "pd": 0.1,
+      "delay_med_h": 8.697530018087521
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "CATH": {
+     "CUSUM": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "KF": {
+      "pd": 0.28,
+      "delay_med_h": 4.36501568510882
+     },
+     "BOCPD": {
+      "pd": 0.32,
+      "delay_med_h": 10.733378034439749
+     },
+     "CK": {
+      "pd": 0.28,
+      "delay_med_h": 4.36501568510882
+     },
+     "VOTE": {
+      "pd": 0.12,
+      "delay_med_h": 3.4955986527713776
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "ARC": {
+     "CUSUM": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "KF": {
+      "pd": 0.4,
+      "delay_med_h": 11.126972948816153
+     },
+     "BOCPD": {
+      "pd": 0.26,
+      "delay_med_h": 9.689582086623613
+     },
+     "CK": {
+      "pd": 0.4,
+      "delay_med_h": 11.126972948816153
+     },
+     "VOTE": {
+      "pd": 0.16,
+      "delay_med_h": 8.135450065974767
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "FEED": {
+     "CUSUM": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "KF": {
+      "pd": 0.36,
+      "delay_med_h": 2.442698305826995
+     },
+     "BOCPD": {
+      "pd": 0.52,
+      "delay_med_h": 4.687508109870912
+     },
+     "CK": {
+      "pd": 0.36,
+      "delay_med_h": 2.442698305826995
+     },
+     "VOTE": {
+      "pd": 0.22,
+      "delay_med_h": 2.4012094895081644
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "RF": {
+     "CUSUM": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "KF": {
+      "pd": 0.36,
+      "delay_med_h": 3.554532393969817
+     },
+     "BOCPD": {
+      "pd": 0.36,
+      "delay_med_h": 7.229090269873508
+     },
+     "CK": {
+      "pd": 0.36,
+      "delay_med_h": 3.554532393969817
+     },
+     "VOTE": {
+      "pd": 0.2,
+      "delay_med_h": 3.3534784913044406
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    }
+   },
+   "far": {
+    "CUSUM": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 2623.9
+    },
+    "KF": {
+     "false_alarms": 264,
+     "healthy_runs_with_fa": 97,
+     "exposure_h": 18887.3
+    },
+    "BOCPD": {
+     "false_alarms": 251,
+     "healthy_runs_with_fa": 94,
+     "exposure_h": 18948.8
+    },
+    "CK": {
+     "false_alarms": 264,
+     "healthy_runs_with_fa": 97,
+     "exposure_h": 19014.8
+    },
+    "VOTE": {
+     "false_alarms": 309,
+     "healthy_runs_with_fa": 99,
+     "exposure_h": 11479.5
+    },
+    "OR": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 2496.4
+    }
+   }
+  },
+  "recal_thr": {
+   "detection": {
+    "GRID": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 20.646279679506172
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 18.17093881988963
+     },
+     "BOCPD": {
+      "pd": 0.4,
+      "delay_med_h": 22.138188043283876
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 20.646279679506172
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 19.294216826313498
+     },
+     "OR": {
+      "pd": 0.4,
+      "delay_med_h": 15.355706123118527
+     }
+    },
+    "CATH": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 7.212786132398211
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 7.047927001101501
+     },
+     "BOCPD": {
+      "pd": 0.32,
+      "delay_med_h": 10.733378034439749
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 7.231260334434834
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 7.078035948882295
+     },
+     "OR": {
+      "pd": 0.32,
+      "delay_med_h": 6.957034929048049
+     }
+    },
+    "ARC": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 10.990233488105817
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 10.990233488105817
+     },
+     "BOCPD": {
+      "pd": 0.26,
+      "delay_med_h": 10.422915419956947
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 10.990233488105817
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 10.990233488105817
+     },
+     "OR": {
+      "pd": 0.26,
+      "delay_med_h": 10.422915419956947
+     }
+    },
+    "FEED": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 3.9103265716260545
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 4.013501575948453
+     },
+     "BOCPD": {
+      "pd": 0.52,
+      "delay_med_h": 4.687508109870912
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 4.013501575948453
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 3.923683004848302
+     },
+     "OR": {
+      "pd": 0.52,
+      "delay_med_h": 3.540376475582282
+     }
+    },
+    "RF": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 4.443106362420386
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 4.503087043728813
+     },
+     "BOCPD": {
+      "pd": 0.36,
+      "delay_med_h": 7.229090269873508
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 4.54475371039548
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 4.4425947233487095
+     },
+     "OR": {
+      "pd": 0.36,
+      "delay_med_h": 3.6893773569467685
+     }
+    }
+   },
+   "far": {
+    "CUSUM": {
+     "false_alarms": 1,
+     "healthy_runs_with_fa": 1,
+     "exposure_h": 46855.5
+    },
+    "KF": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 47017.6
+    },
+    "BOCPD": {
+     "false_alarms": 251,
+     "healthy_runs_with_fa": 94,
+     "exposure_h": 18948.8
+    },
+    "CK": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 47017.6
+    },
+    "VOTE": {
+     "false_alarms": 1,
+     "healthy_runs_with_fa": 1,
+     "exposure_h": 46855.5
+    },
+    "OR": {
+     "false_alarms": 251,
+     "healthy_runs_with_fa": 94,
+     "exposure_h": 18948.8
+    }
+   }
+  },
+  "runtime_s": 131.2
+ },
+ "rho0.8": {
+  "config": {
+   "sim_kw": {
+    "noise_rho": 0.8
+   },
+   "n_test": {
+    "NOM": 100,
+    "GRID": 50,
+    "CATH": 50,
+    "ARC": 50,
+    "FEED": 50,
+    "RF": 50
+   }
+  },
+  "thr_recal": {
+   "CUSUM": 158.7259521484375,
+   "KF": 14.394474983215332,
+   "BOCPD": 0.9999,
+   "ARC": 9.309674409173795
+  },
+  "main_thr": {
+   "detection": {
+    "GRID": {
+     "CUSUM": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "KF": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "VOTE": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "CATH": {
+     "CUSUM": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "KF": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "VOTE": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "ARC": {
+     "CUSUM": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "KF": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "VOTE": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "FEED": {
+     "CUSUM": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "KF": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "VOTE": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "RF": {
+     "CUSUM": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "KF": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "VOTE": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    }
+   },
+   "far": {
+    "CUSUM": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 96.8
+    },
+    "KF": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 1170.8
+    },
+    "BOCPD": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 360.6
+    },
+    "CK": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 1177.1
+    },
+    "VOTE": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 271.0
+    },
+    "OR": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 75.2
+    }
+   }
+  },
+  "recal_thr": {
+   "detection": {
+    "GRID": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 24.216558526971994
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 24.91978181640811
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 24.91978181640811
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 24.216558526971994
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "CATH": {
+     "CUSUM": {
+      "pd": 0.98,
+      "delay_med_h": 12.215070770307072
+     },
+     "KF": {
+      "pd": 0.98,
+      "delay_med_h": 12.326263580636244
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 0.98,
+      "delay_med_h": 12.342930247302911
+     },
+     "VOTE": {
+      "pd": 0.98,
+      "delay_med_h": 12.215070770307072
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "ARC": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 12.223769956113566
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 12.223769956113566
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 12.223769956113566
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 12.223769956113566
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "FEED": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 5.557315264017067
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 5.538274410138827
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 5.56868948715791
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 5.476900186997985
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "RF": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 6.40567242685795
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 6.414005760191284
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 6.414005760191284
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 6.40567242685795
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    }
+   },
+   "far": {
+    "CUSUM": {
+     "false_alarms": 3,
+     "healthy_runs_with_fa": 2,
+     "exposure_h": 46209.8
+    },
+    "KF": {
+     "false_alarms": 3,
+     "healthy_runs_with_fa": 2,
+     "exposure_h": 46209.8
+    },
+    "BOCPD": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 360.6
+    },
+    "CK": {
+     "false_alarms": 3,
+     "healthy_runs_with_fa": 2,
+     "exposure_h": 46209.8
+    },
+    "VOTE": {
+     "false_alarms": 3,
+     "healthy_runs_with_fa": 2,
+     "exposure_h": 46209.8
+    },
+    "OR": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 360.6
+    }
+   }
+  },
+  "runtime_s": 136.1
+ },
+ "rho0.95": {
+  "config": {
+   "sim_kw": {
+    "noise_rho": 0.95
+   },
+   "n_test": {
+    "NOM": 100,
+    "GRID": 50,
+    "CATH": 50,
+    "ARC": 50,
+    "FEED": 50,
+    "RF": 50
+   }
+  },
+  "thr_recal": {
+   "CUSUM": 4711.41015625,
+   "KF": 34.473533630371094,
+   "BOCPD": 0.9999,
+   "ARC": 10.295005216053928
+  },
+  "main_thr": {
+   "detection": {
+    "GRID": {
+     "CUSUM": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "KF": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "VOTE": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "CATH": {
+     "CUSUM": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "KF": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "VOTE": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "ARC": {
+     "CUSUM": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "KF": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "VOTE": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "FEED": {
+     "CUSUM": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "KF": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "VOTE": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "RF": {
+     "CUSUM": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "KF": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "VOTE": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    }
+   },
+   "far": {
+    "CUSUM": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 1.1
+    },
+    "KF": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 39.8
+    },
+    "BOCPD": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 119.7
+    },
+    "CK": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 40.3
+    },
+    "VOTE": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 9.9
+    },
+    "OR": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 0.6
+    }
+   }
+  },
+  "recal_thr": {
+   "detection": {
+    "GRID": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 65.83117981368291
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 50.44946553772269
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 65.83117981368291
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 50.44946553772269
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "CATH": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 41.75600690293611
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 22.189151886247565
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 41.75600690293611
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 22.189151886247565
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "ARC": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 11.373008997363186
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 11.373008997363186
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 11.373008997363186
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 11.373008997363186
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "FEED": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 25.03759358168316
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 10.80605865622039
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 25.03759358168316
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 10.80605865622039
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "RF": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 29.232051524195406
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 12.981648406114672
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 29.232051524195406
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 12.981648406114672
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    }
+   },
+   "far": {
+    "CUSUM": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 46557.3
+    },
+    "KF": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 46557.3
+    },
+    "BOCPD": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 119.7
+    },
+    "CK": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 46557.3
+    },
+    "VOTE": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 46557.3
+    },
+    "OR": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 119.7
+    }
+   }
+  },
+  "runtime_s": 150.3
+ },
+ "glitch1e-3": {
+  "config": {
+   "sim_kw": {
+    "glitch_p": 0.001
+   },
+   "n_test": {
+    "NOM": 100,
+    "GRID": 50,
+    "CATH": 50,
+    "ARC": 50,
+    "FEED": 50,
+    "RF": 50
+   }
+  },
+  "thr_recal": {
+   "CUSUM": 22.611509323120117,
+   "KF": 4.946252346038818,
+   "BOCPD": 0.9999,
+   "ARC": 10.684218011467207
+  },
+  "main_thr": {
+   "detection": {
+    "GRID": {
+     "CUSUM": {
+      "pd": 0.94,
+      "delay_med_h": 18.807439569491226
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 15.00127404867817
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 18.78813283255579
+     },
+     "VOTE": {
+      "pd": 0.94,
+      "delay_med_h": 14.87956814811223
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "CATH": {
+     "CUSUM": {
+      "pd": 0.92,
+      "delay_med_h": 6.5205376644703845
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 5.705416536938795
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 6.453434116620034
+     },
+     "VOTE": {
+      "pd": 0.92,
+      "delay_med_h": 5.827315626723816
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "ARC": {
+     "CUSUM": {
+      "pd": 0.96,
+      "delay_med_h": 10.926068285626783
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 10.926068285626783
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 10.926068285626783
+     },
+     "VOTE": {
+      "pd": 0.96,
+      "delay_med_h": 10.926068285626783
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "FEED": {
+     "CUSUM": {
+      "pd": 0.98,
+      "delay_med_h": 3.014536136468132
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 2.8737014856327696
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 3.167194600312299
+     },
+     "VOTE": {
+      "pd": 0.98,
+      "delay_med_h": 2.816654667038771
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "RF": {
+     "CUSUM": {
+      "pd": 0.94,
+      "delay_med_h": 3.428160576340027
+     },
+     "KF": {
+      "pd": 0.98,
+      "delay_med_h": 3.4807468318096957
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 0.98,
+      "delay_med_h": 3.7658592830097253
+     },
+     "VOTE": {
+      "pd": 0.94,
+      "delay_med_h": 3.2353348277810863
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    }
+   },
+   "far": {
+    "CUSUM": {
+     "false_alarms": 26,
+     "healthy_runs_with_fa": 13,
+     "exposure_h": 44526.7
+    },
+    "KF": {
+     "false_alarms": 1,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 46779.5
+    },
+    "BOCPD": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 1668.5
+    },
+    "CK": {
+     "false_alarms": 1,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 46779.5
+    },
+    "VOTE": {
+     "false_alarms": 26,
+     "healthy_runs_with_fa": 13,
+     "exposure_h": 44526.7
+    },
+    "OR": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 1668.5
+    }
+   }
+  },
+  "recal_thr": {
+   "detection": {
+    "GRID": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 20.06750367314582
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 15.181515034777401
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 20.06750367314582
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 15.181515034777401
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "CATH": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 7.062211520130441
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 5.812227463056805
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 7.062211520130441
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 5.812227463056805
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "ARC": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 11.954262802933712
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 11.954262802933712
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 11.954262802933712
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 11.954262802933712
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "FEED": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 3.2036302859647243
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 3.025694293789172
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 3.238562817856905
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 3.0006942937891723
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "RF": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 3.691800118582796
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 3.5451236640535093
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 3.922417662039205
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 3.490044892557095
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    }
+   },
+   "far": {
+    "CUSUM": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 46781.4
+    },
+    "KF": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 46781.4
+    },
+    "BOCPD": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 1668.5
+    },
+    "CK": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 46781.4
+    },
+    "VOTE": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 46781.4
+    },
+    "OR": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 1668.5
+    }
+   }
+  },
+  "runtime_s": 157.6
+ },
+ "glitch1e-2": {
+  "config": {
+   "sim_kw": {
+    "glitch_p": 0.01
+   },
+   "n_test": {
+    "NOM": 100,
+    "GRID": 50,
+    "CATH": 50,
+    "ARC": 50,
+    "FEED": 50,
+    "RF": 50
+   }
+  },
+  "thr_recal": {
+   "CUSUM": 28.673513412475586,
+   "KF": 4.983701229095459,
+   "BOCPD": 0.9999,
+   "ARC": 10.422148818347289
+  },
+  "main_thr": {
+   "detection": {
+    "GRID": {
+     "CUSUM": {
+      "pd": 0.76,
+      "delay_med_h": 19.70903574496863
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 16.17545998995012
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 19.206745788315743
+     },
+     "VOTE": {
+      "pd": 0.76,
+      "delay_med_h": 16.17545998995012
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "CATH": {
+     "CUSUM": {
+      "pd": 0.78,
+      "delay_med_h": 7.525295890831452
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 6.716516214682648
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 7.547074862596446
+     },
+     "VOTE": {
+      "pd": 0.78,
+      "delay_med_h": 5.894208928655507
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "ARC": {
+     "CUSUM": {
+      "pd": 0.84,
+      "delay_med_h": 12.66304353380762
+     },
+     "KF": {
+      "pd": 0.98,
+      "delay_med_h": 12.736720575531702
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 0.98,
+      "delay_med_h": 12.736720575531702
+     },
+     "VOTE": {
+      "pd": 0.84,
+      "delay_med_h": 12.66304353380762
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "FEED": {
+     "CUSUM": {
+      "pd": 0.84,
+      "delay_med_h": 3.925022803498681
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 3.881761167514208
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 3.9015481221246056
+     },
+     "VOTE": {
+      "pd": 0.84,
+      "delay_med_h": 3.881761167514208
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "RF": {
+     "CUSUM": {
+      "pd": 0.8,
+      "delay_med_h": 3.5995687444165014
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 3.7794075261622693
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 4.000666066299459
+     },
+     "VOTE": {
+      "pd": 0.8,
+      "delay_med_h": 3.463757170074177
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    }
+   },
+   "far": {
+    "CUSUM": {
+     "false_alarms": 109,
+     "healthy_runs_with_fa": 60,
+     "exposure_h": 34403.2
+    },
+    "KF": {
+     "false_alarms": 1,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 45899.2
+    },
+    "BOCPD": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 1064.8
+    },
+    "CK": {
+     "false_alarms": 1,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 45899.2
+    },
+    "VOTE": {
+     "false_alarms": 109,
+     "healthy_runs_with_fa": 60,
+     "exposure_h": 34404.0
+    },
+    "OR": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 1064.1
+    }
+   }
+  },
+  "recal_thr": {
+   "detection": {
+    "GRID": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 22.373988721988955
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 16.461939339324964
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 22.373988721988955
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 16.461939339324964
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "CATH": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 9.271451815341944
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 6.825154873035588
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 9.271451815341944
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 6.825154873035588
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "ARC": {
+     "CUSUM": {
+      "pd": 0.98,
+      "delay_med_h": 13.439366492083536
+     },
+     "KF": {
+      "pd": 0.98,
+      "delay_med_h": 13.439366492083536
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 0.98,
+      "delay_med_h": 13.439366492083536
+     },
+     "VOTE": {
+      "pd": 0.98,
+      "delay_med_h": 13.439366492083536
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "FEED": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 4.429889195750301
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 3.915094500847541
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 4.429889195750301
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 3.915094500847541
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    },
+    "RF": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 4.668189132699748
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 3.8582924243056143
+     },
+     "BOCPD": {
+      "pd": 0.0,
+      "delay_med_h": null
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 4.668189132699748
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 3.8582924243056143
+     },
+     "OR": {
+      "pd": 0.0,
+      "delay_med_h": null
+     }
+    }
+   },
+   "far": {
+    "CUSUM": {
+     "false_alarms": 1,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 45899.2
+    },
+    "KF": {
+     "false_alarms": 1,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 45899.2
+    },
+    "BOCPD": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 1064.8
+    },
+    "CK": {
+     "false_alarms": 1,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 45899.2
+    },
+    "VOTE": {
+     "false_alarms": 1,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 45899.2
+    },
+    "OR": {
+     "false_alarms": 350,
+     "healthy_runs_with_fa": 100,
+     "exposure_h": 1064.8
+    }
+   }
+  },
+  "runtime_s": 157.9
+ },
+ "step0.25": {
+  "config": {
+   "sim_kw": null,
+   "n_test": {
+    "NOM": 100,
+    "GRID": 50,
+    "CATH": 50,
+    "ARC": 50,
+    "FEED": 50,
+    "RF": 50
+   }
+  },
+  "main_thr": {
+   "detection": {
+    "GRID": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 0.06384699735257679
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 0.2138072058321768
+     },
+     "BOCPD": {
+      "pd": 1.0,
+      "delay_med_h": 0.2681292049334464
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 0.2138072058321768
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 0.2138072058321768
+     },
+     "OR": {
+      "pd": 1.0,
+      "delay_med_h": 0.06384699735257679
+     }
+    },
+    "CATH": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 0.11421903745889873
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 0.41359840996249964
+     },
+     "BOCPD": {
+      "pd": 1.0,
+      "delay_med_h": 0.3172785769117733
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 0.41359840996249964
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 0.3172785769117733
+     },
+     "OR": {
+      "pd": 1.0,
+      "delay_med_h": 0.11421903745889873
+     }
+    },
+    "ARC": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 10.44714969632803
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 10.44714969632803
+     },
+     "BOCPD": {
+      "pd": 1.0,
+      "delay_med_h": 10.44714969632803
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 10.44714969632803
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 10.44714969632803
+     },
+     "OR": {
+      "pd": 1.0,
+      "delay_med_h": 10.44714969632803
+     }
+    },
+    "FEED": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 0.05472053200603569
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 0.19121416270915764
+     },
+     "BOCPD": {
+      "pd": 1.0,
+      "delay_med_h": 0.260478515077466
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 0.19121416270915764
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 0.19121416270915764
+     },
+     "OR": {
+      "pd": 1.0,
+      "delay_med_h": 0.05472053200603569
+     }
+    },
+    "RF": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 0.0674773337617656
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 0.2338095730166742
+     },
+     "BOCPD": {
+      "pd": 1.0,
+      "delay_med_h": 0.27178418193528464
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 0.2338095730166742
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 0.2338095730166742
+     },
+     "OR": {
+      "pd": 1.0,
+      "delay_med_h": 0.0674773337617656
+     }
+    }
+   },
+   "far": {
+    "CUSUM": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 45784.0
+    },
+    "KF": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 45784.0
+    },
+    "BOCPD": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 45784.0
+    },
+    "CK": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 45784.0
+    },
+    "VOTE": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 45784.0
+    },
+    "OR": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 45784.0
+    }
+   }
+  },
+  "runtime_s": 112.3
+ },
+ "step0.1": {
+  "config": {
+   "sim_kw": null,
+   "n_test": {
+    "NOM": 100,
+    "GRID": 50,
+    "CATH": 50,
+    "ARC": 50,
+    "FEED": 50,
+    "RF": 50
+   }
+  },
+  "main_thr": {
+   "detection": {
+    "GRID": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 0.17350361636129036
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 0.5367079621789193
+     },
+     "BOCPD": {
+      "pd": 1.0,
+      "delay_med_h": 0.3725207080585316
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 0.5367079621789193
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 0.3725207080585316
+     },
+     "OR": {
+      "pd": 1.0,
+      "delay_med_h": 0.17350361636129036
+     }
+    },
+    "CATH": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 0.38312778853170737
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 1.0131464157068573
+     },
+     "BOCPD": {
+      "pd": 0.5,
+      "delay_med_h": 0.5527844726409437
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 1.0131464157068573
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 0.7745473154558264
+     },
+     "OR": {
+      "pd": 1.0,
+      "delay_med_h": 0.38312778853170737
+     }
+    },
+    "ARC": {
+     "CUSUM": {
+      "pd": 0.9,
+      "delay_med_h": 23.907253279328053
+     },
+     "KF": {
+      "pd": 0.9,
+      "delay_med_h": 23.907253279328053
+     },
+     "BOCPD": {
+      "pd": 0.9,
+      "delay_med_h": 23.907253279328053
+     },
+     "CK": {
+      "pd": 0.9,
+      "delay_med_h": 23.907253279328053
+     },
+     "VOTE": {
+      "pd": 0.9,
+      "delay_med_h": 23.907253279328053
+     },
+     "OR": {
+      "pd": 0.9,
+      "delay_med_h": 23.907253279328053
+     }
+    },
+    "FEED": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 0.14700850040280025
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 0.4988279126716709
+     },
+     "BOCPD": {
+      "pd": 1.0,
+      "delay_med_h": 0.34661425682231006
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 0.4988279126716709
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 0.33667493405774473
+     },
+     "OR": {
+      "pd": 1.0,
+      "delay_med_h": 0.14700850040280025
+     }
+    },
+    "RF": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 0.1763869207097059
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 0.5522478326180742
+     },
+     "BOCPD": {
+      "pd": 0.96,
+      "delay_med_h": 0.3723570043059984
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 0.5522478326180742
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 0.38275232726607555
+     },
+     "OR": {
+      "pd": 1.0,
+      "delay_med_h": 0.1763869207097059
+     }
+    }
+   },
+   "far": {
+    "CUSUM": {
+     "false_alarms": 1,
+     "healthy_runs_with_fa": 1,
+     "exposure_h": 46052.4
+    },
+    "KF": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 46105.2
+    },
+    "BOCPD": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 46105.2
+    },
+    "CK": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 46105.2
+    },
+    "VOTE": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 46105.2
+    },
+    "OR": {
+     "false_alarms": 1,
+     "healthy_runs_with_fa": 1,
+     "exposure_h": 46052.4
+    }
+   }
+  },
+  "runtime_s": 110.9
+ },
+ "slow_x4": {
+  "config": {
+   "sim_kw": null,
+   "n_test": {
+    "NOM": 100,
+    "GRID": 50,
+    "CATH": 50,
+    "ARC": 50,
+    "FEED": 50,
+    "RF": 50
+   }
+  },
+  "main_thr": {
+   "detection": {
+    "GRID": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 57.2240279127456
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 44.00655754918745
+     },
+     "BOCPD": {
+      "pd": 0.14,
+      "delay_med_h": 172.44598112564444
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 57.2240279127456
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 57.2240279127456
+     },
+     "OR": {
+      "pd": 1.0,
+      "delay_med_h": 44.00655754918745
+     }
+    },
+    "CATH": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 21.463408563000954
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 14.271556589491965
+     },
+     "BOCPD": {
+      "pd": 0.64,
+      "delay_med_h": 136.864706143186
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 21.463408563000954
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 21.463408563000954
+     },
+     "OR": {
+      "pd": 1.0,
+      "delay_med_h": 14.271556589491965
+     }
+    },
+    "ARC": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 23.191388220690335
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 23.191388220690335
+     },
+     "BOCPD": {
+      "pd": 1.0,
+      "delay_med_h": 23.191388220690335
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 23.191388220690335
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 23.191388220690335
+     },
+     "OR": {
+      "pd": 1.0,
+      "delay_med_h": 23.191388220690335
+     }
+    },
+    "FEED": {
+     "CUSUM": {
+      "pd": 0.98,
+      "delay_med_h": 8.277955389977555
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 6.701063623703764
+     },
+     "BOCPD": {
+      "pd": 1.0,
+      "delay_med_h": 52.39360622511941
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 8.226714965258406
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 8.226714965258406
+     },
+     "OR": {
+      "pd": 0.98,
+      "delay_med_h": 6.707505190763308
+     }
+    },
+    "RF": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 11.551154957498943
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 8.835448955070827
+     },
+     "BOCPD": {
+      "pd": 0.94,
+      "delay_med_h": 117.46260154331215
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 11.551154957498943
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 11.551154957498943
+     },
+     "OR": {
+      "pd": 1.0,
+      "delay_med_h": 8.79978376498634
+     }
+    }
+   },
+   "far": {
+    "CUSUM": {
+     "false_alarms": 1,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 45703.8
+    },
+    "KF": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 45765.6
+    },
+    "BOCPD": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 45765.6
+    },
+    "CK": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 45765.6
+    },
+    "VOTE": {
+     "false_alarms": 0,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 45765.6
+    },
+    "OR": {
+     "false_alarms": 1,
+     "healthy_runs_with_fa": 0,
+     "exposure_h": 45703.8
+    }
+   }
+  },
+  "runtime_s": 109.0
+ },
+ "fast_x0.25": {
+  "config": {
+   "sim_kw": null,
+   "n_test": {
+    "NOM": 100,
+    "GRID": 50,
+    "CATH": 50,
+    "ARC": 50,
+    "FEED": 50,
+    "RF": 50
+   }
+  },
+  "main_thr": {
+   "detection": {
+    "GRID": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 5.408456790762746
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 5.195656034715815
+     },
+     "BOCPD": {
+      "pd": 1.0,
+      "delay_med_h": 25.824368371338636
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 5.408456790762746
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 5.408456790762746
+     },
+     "OR": {
+      "pd": 1.0,
+      "delay_med_h": 5.088470727613886
+     }
+    },
+    "CATH": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 2.2569585266026477
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 2.5256580648080824
+     },
+     "BOCPD": {
+      "pd": 1.0,
+      "delay_med_h": 19.008321933127114
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 2.5256580648080824
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 2.5256580648080824
+     },
+     "OR": {
+      "pd": 1.0,
+      "delay_med_h": 2.2569585266026477
+     }
+    },
+    "ARC": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 5.485177985838337
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 5.485177985838337
+     },
+     "BOCPD": {
+      "pd": 1.0,
+      "delay_med_h": 5.485177985838337
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 5.485177985838337
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 5.485177985838337
+     },
+     "OR": {
+      "pd": 1.0,
+      "delay_med_h": 5.485177985838337
+     }
+    },
+    "FEED": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 1.0840099693358223
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 1.5333263779432174
+     },
+     "BOCPD": {
+      "pd": 1.0,
+      "delay_med_h": 2.1382977764822955
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 1.5333263779432174
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 1.5333263779432174
+     },
+     "OR": {
+      "pd": 1.0,
+      "delay_med_h": 1.0840099693358223
+     }
+    },
+    "RF": {
+     "CUSUM": {
+      "pd": 1.0,
+      "delay_med_h": 1.2897255504677863
+     },
+     "KF": {
+      "pd": 1.0,
+      "delay_med_h": 1.6692037199627976
+     },
+     "BOCPD": {
+      "pd": 1.0,
+      "delay_med_h": 11.180213499786047
+     },
+     "CK": {
+      "pd": 1.0,
+      "delay_med_h": 1.6692037199627976
+     },
+     "VOTE": {
+      "pd": 1.0,
+      "delay_med_h": 1.6692037199627976
+     },
+     "OR": {
+      "pd": 1.0,
+      "delay_med_h": 1.2897255504677863
+     }
+    }
+   },
+   "far": {
+    "CUSUM": {
+     "false_alarms": 2,
+     "healthy_runs_with_fa": 2,
+     "exposure_h": 46558.4
+    },
+    "KF": {
+     "false_alarms": 1,
+     "healthy_runs_with_fa": 1,
+     "exposure_h": 46617.6
+    },
+    "BOCPD": {
+     "false_alarms": 1,
+     "healthy_runs_with_fa": 1,
+     "exposure_h": 46617.6
+    },
+    "CK": {
+     "false_alarms": 1,
+     "healthy_runs_with_fa": 1,
+     "exposure_h": 46617.6
+    },
+    "VOTE": {
+     "false_alarms": 1,
+     "healthy_runs_with_fa": 1,
+     "exposure_h": 46617.6
+    },
+    "OR": {
+     "false_alarms": 2,
+     "healthy_runs_with_fa": 2,
+     "exposure_h": 46558.4
+    }
+   }
+  },
+  "runtime_s": 110.9
+ }
+}

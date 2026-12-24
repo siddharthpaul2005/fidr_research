@@ -8,7 +8,9 @@ from unicorn.arm_const import *
 sys.path.insert(0, "..")
 import thruster_sim as ts
 
-elf = ELFFile(open("bench.elf", "rb"))
+ELF_PATH = sys.argv[1] if len(sys.argv) > 1 else "bench.elf"   # optional: other build variant
+OUT_TAG = sys.argv[2] if len(sys.argv) > 2 else ""
+elf = ELFFile(open(ELF_PATH, "rb"))
 syms = {s.name: s["st_value"] for s in elf.get_section_by_name(".symtab").iter_symbols()}
 uc = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
 uc.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_M4) if hasattr(uc, "ctl_set_cpu_model") else None
@@ -78,4 +80,4 @@ for t in range(N):
 res = dict(per_frame=counts, actions=actions,
            stack_peak_bytes=SP0 - minsp[0])
 print(json.dumps(res))
-json.dump(res, open("emu_counts.json", "w"))
+json.dump(res, open(f"emu_counts{OUT_TAG}.json", "w"))

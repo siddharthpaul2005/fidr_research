@@ -80,11 +80,17 @@ def make_scenarios(n_runs, fault, n, rng, onset_range=(50 * 60, 150 * 60)):
     return p
 
 
-def simulate(p, n, rng, recovery=None, model=False, Tp=None):
+def simulate(p, n, rng, recovery=None, model=False, Tp=None,
+             noise_rho=0.0, glitch_p=0.0, glitch_amp=8.0):
     """
     Simulate telemetry.  If model=True, returns the on-board NOMINAL model
     prediction g(u) (no faults, no noise, slightly mismatched sensitivities).
     recovery: optional dict with per-run 't_r' (min) and 'action' codes.
+    Robustness options (defaults reproduce the main study exactly):
+      noise_rho  : lag-1 autocorrelation of the sensor noise, AR(1) with the
+                   same marginal sigma (0 = white, as in the main study).
+      glitch_p   : probability per frame and channel of a one-frame outlier
+                   of +/- glitch_amp * sigma (telemetry/ADC glitch).
     """
     n_runs = len(p["fault"])
     t = np.arange(n)[None, :] * DT_MIN
@@ -110,7 +116,7 @@ def simulate(p, n, rng, recovery=None, model=False, Tp=None):
     throttle = np.ones((n_runs, n))
     cath_reset = np.zeros((n_runs, n), bool)
     feed_corr = np.zeros((n_runs, n))
-    if recovery is not None and not model:
+    if recovery is not None and not model and "events" not in recovery:
         tr = recovery["t_r"][:, None]
         act = recovery["action"][:, None]
         after = t >= tr
@@ -120,6 +126,32 @@ def simulate(p, n, rng, recovery=None, model=False, Tp=None):
         feed_corr = np.where(after & (act == 4), 1.0, feed_corr)     # heater setpoint
         lam = np.where(after & (act == 3), LAMBDA0 + 0.3 * (lam - LAMBDA0), lam)
         vn_d = np.where(cath_reset, 0.0, vn_d)
+    if recovery is not None and not model and "events" in recovery:
+        # Multi-action closed loop (revision): a list of (t_r, action) per round, effects
+        # accumulate.  Each Va step of -25 V adds 0.15 to the backstreaming margin; each
+        # throttle multiplies the beam set point by 0.9; each HV conditioning cuts the
+        # excess arc rate to 30 %; each heater step recovers 80 % of the remaining flow
+        # deficit; a cathode switch removes the neutraliser drift.  Optional (assumed)
+        # coupling of grid-erosion rate to operation: rate ~ throttle**gamma *
+        # (1 + kappa * number of Va steps).  With no events this equals the open loop.
+        n_va = np.zeros((n_runs, n)); n_thr = np.zeros((n_runs, n))
+        n_arc = np.zeros((n_runs, n)); n_feed = np.zeros((n_runs, n)); cath = np.zeros((n_runs, n), bool)
+        for t_r, a_r in recovery["events"]:
+            aft = t >= np.asarray(t_r, float)[:, None]; a_r = np.asarray(a_r)[:, None]
+            n_va += aft & (a_r == 1); n_thr += aft & ((a_r == 3) | (a_r == 5))
+            n_arc += aft & (a_r == 3); n_feed += aft & (a_r == 4); cath |= aft & (a_r == 2)
+        ebs_margin = 0.70 + 0.15 * n_va
+        throttle = 0.9 ** n_thr
+        lam = LAMBDA0 + 0.3 ** n_arc * (lam - LAMBDA0)
+        feed = feed * 0.2 ** n_feed
+        feed_corr = np.zeros((n_runs, n))
+        vn_d = np.where(cath, 0.0, vn_d)
+        gamma, kappa = recovery.get("gamma", 0.0), recovery.get("kappa", 0.0)
+        if gamma or kappa:
+            rate = throttle ** gamma * (1 + kappa * n_va)
+            extra = np.cumsum((rate - 1.0) * (t >= t0), axis=1) * DT_MIN
+            u = np.clip((t - t0 + extra) / tau, 0.0, 1.0)
+            e = np.where(f == 1, sev * u ** 1.5, zero)
 
     ib_set = IB_SET * throttle
     mdot = MDOT_SET * throttle * (1 + a_T * dT) * (1 - feed * (1 - 0.8 * feed_corr))
@@ -136,16 +168,30 @@ def simulate(p, n, rng, recovery=None, model=False, Tp=None):
     if model:
         return np.stack([ib, ia, prf, mdot, vn], axis=1), Tp
 
-    narc = rng.poisson(lam * DT_MIN)
+    paired = recovery is not None and "events" in recovery
+    if paired:   # fixed number of random draws, so actions in one run never shift another run's noise
+        from scipy.stats import poisson
+        narc = poisson.ppf(rng.random((n_runs, n)), lam * DT_MIN).astype(np.int64)
+    else:
+        narc = rng.poisson(lam * DT_MIN)
     # a recycle blanks the beam for ~3 s of the 60 s average and gives an Ia spike
     blank = np.clip(narc * 3.0 / 60.0, 0, 1)
     ib = ib * (1 - blank)
     prf = prf * (1 - blank)
     ia = ia + 0.02 * narc
-    noise = rng.standard_normal((n_runs, 5, n)) * SIGMA[None, :, None]
+    noise = rng.standard_normal((n_runs, 5, n))
+    if noise_rho > 0:                                         # AR(1), unit marginal variance
+        from scipy.signal import lfilter
+        noise[:, :, 1:] *= np.sqrt(1 - noise_rho ** 2)
+        noise = lfilter([1.0], [1.0, -noise_rho], noise, axis=2)
+    noise *= SIGMA[None, :, None]
+    if glitch_p > 0:
+        hit = rng.random((n_runs, 5, n)) < glitch_p
+        sign = np.where(rng.random((n_runs, 5, n)) < 0.5, -1.0, 1.0)
+        noise += hit * sign * glitch_amp * SIGMA[None, :, None]
     noise[:, 4, :] *= (1 + 1.5 * vn_d / 5.0)                 # worn cathode: noisier Vn
     y = np.stack([ib, ia, prf, mdot, vn], axis=1) + noise
-    truth = dict(e=e, i_ebs=i_ebs, vn_d=vn_d, lam=lam, feed=feed, rfl=rfl,
+    truth = dict(e=e, i_ebs=i_ebs, vn_d=vn_d, lam=lam, feed=feed, rfl=rfl, throttle=throttle,
                  thrust_mN=i_ion * 1e-3 * np.sqrt(2 * M_I * VS / E) * 1e3)
     return y, narc, Tp, truth
 

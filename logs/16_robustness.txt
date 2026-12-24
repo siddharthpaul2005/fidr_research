@@ -1,0 +1,152 @@
+  NOM: 100 runs in 28.5s
+  NOM: 100 runs in 25.8s
+  GRID: 50 runs in 15.2s
+  CATH: 50 runs in 15.4s
+  ARC: 50 runs in 15.1s
+  FEED: 50 runs in 15.4s
+  RF: 50 runs in 15.3s
+== rho0.5 (131.2 s)
+  [main_thr] false alarms: {'CUSUM': 350, 'KF': 264, 'BOCPD': 251, 'CK': 264, 'VOTE': 309, 'OR': 350}
+    GRID {'CUSUM': (0.0, None), 'KF': (0.26, 10.8), 'BOCPD': (0.4, 22.1), 'CK': (0.26, 10.8), 'VOTE': (0.1, 8.7), 'OR': (0.0, None)}
+    CATH {'CUSUM': (0.0, None), 'KF': (0.28, 4.4), 'BOCPD': (0.32, 10.7), 'CK': (0.28, 4.4), 'VOTE': (0.12, 3.5), 'OR': (0.0, None)}
+    ARC {'CUSUM': (0.0, None), 'KF': (0.4, 11.1), 'BOCPD': (0.26, 9.7), 'CK': (0.4, 11.1), 'VOTE': (0.16, 8.1), 'OR': (0.0, None)}
+    FEED {'CUSUM': (0.0, None), 'KF': (0.36, 2.4), 'BOCPD': (0.52, 4.7), 'CK': (0.36, 2.4), 'VOTE': (0.22, 2.4), 'OR': (0.0, None)}
+    RF {'CUSUM': (0.0, None), 'KF': (0.36, 3.6), 'BOCPD': (0.36, 7.2), 'CK': (0.36, 3.6), 'VOTE': (0.2, 3.4), 'OR': (0.0, None)}
+  [recal_thr] false alarms: {'CUSUM': 1, 'KF': 0, 'BOCPD': 251, 'CK': 0, 'VOTE': 1, 'OR': 251}
+    GRID {'CUSUM': (1.0, 20.6), 'KF': (1.0, 18.2), 'BOCPD': (0.4, 22.1), 'CK': (1.0, 20.6), 'VOTE': (1.0, 19.3), 'OR': (0.4, 15.4)}
+    CATH {'CUSUM': (1.0, 7.2), 'KF': (1.0, 7.0), 'BOCPD': (0.32, 10.7), 'CK': (1.0, 7.2), 'VOTE': (1.0, 7.1), 'OR': (0.32, 7.0)}
+    ARC {'CUSUM': (1.0, 11.0), 'KF': (1.0, 11.0), 'BOCPD': (0.26, 10.4), 'CK': (1.0, 11.0), 'VOTE': (1.0, 11.0), 'OR': (0.26, 10.4)}
+    FEED {'CUSUM': (1.0, 3.9), 'KF': (1.0, 4.0), 'BOCPD': (0.52, 4.7), 'CK': (1.0, 4.0), 'VOTE': (1.0, 3.9), 'OR': (0.52, 3.5)}
+    RF {'CUSUM': (1.0, 4.4), 'KF': (1.0, 4.5), 'BOCPD': (0.36, 7.2), 'CK': (1.0, 4.5), 'VOTE': (1.0, 4.4), 'OR': (0.36, 3.7)}
+  NOM: 100 runs in 25.8s
+  NOM: 100 runs in 25.9s
+  GRID: 50 runs in 16.9s
+  CATH: 50 runs in 16.3s
+  ARC: 50 runs in 17.1s
+  FEED: 50 runs in 16.7s
+  RF: 50 runs in 16.8s
+== rho0.8 (136.1 s)
+  [main_thr] false alarms: {'CUSUM': 350, 'KF': 350, 'BOCPD': 350, 'CK': 350, 'VOTE': 350, 'OR': 350}
+    GRID {'CUSUM': (0.0, None), 'KF': (0.0, None), 'BOCPD': (0.0, None), 'CK': (0.0, None), 'VOTE': (0.0, None), 'OR': (0.0, None)}
+    CATH {'CUSUM': (0.0, None), 'KF': (0.0, None), 'BOCPD': (0.0, None), 'CK': (0.0, None), 'VOTE': (0.0, None), 'OR': (0.0, None)}
+    ARC {'CUSUM': (0.0, None), 'KF': (0.0, None), 'BOCPD': (0.0, None), 'CK': (0.0, None), 'VOTE': (0.0, None), 'OR': (0.0, None)}
+    FEED {'CUSUM': (0.0, None), 'KF': (0.0, None), 'BOCPD': (0.0, None), 'CK': (0.0, None), 'VOTE': (0.0, None), 'OR': (0.0, None)}
+    RF {'CUSUM': (0.0, None), 'KF': (0.0, None), 'BOCPD': (0.0, None), 'CK': (0.0, None), 'VOTE': (0.0, None), 'OR': (0.0, None)}
+  [recal_thr] false alarms: {'CUSUM': 3, 'KF': 3, 'BOCPD': 350, 'CK': 3, 'VOTE': 3, 'OR': 350}
+    GRID {'CUSUM': (1.0, 24.2), 'KF': (1.0, 24.9), 'BOCPD': (0.0, None), 'CK': (1.0, 24.9), 'VOTE': (1.0, 24.2), 'OR': (0.0, None)}
+    CATH {'CUSUM': (0.98, 12.2), 'KF': (0.98, 12.3), 'BOCPD': (0.0, None), 'CK': (0.98, 12.3), 'VOTE': (0.98, 12.2), 'OR': (0.0, None)}
+    ARC {'CUSUM': (1.0, 12.2), 'KF': (1.0, 12.2), 'BOCPD': (0.0, None), 'CK': (1.0, 12.2), 'VOTE': (1.0, 12.2), 'OR': (0.0, None)}
+    FEED {'CUSUM': (1.0, 5.6), 'KF': (1.0, 5.5), 'BOCPD': (0.0, None), 'CK': (1.0, 5.6), 'VOTE': (1.0, 5.5), 'OR': (0.0, None)}
+    RF {'CUSUM': (1.0, 6.4), 'KF': (1.0, 6.4), 'BOCPD': (0.0, None), 'CK': (1.0, 6.4), 'VOTE': (1.0, 6.4), 'OR': (0.0, None)}
+  NOM: 100 runs in 29.4s
+  NOM: 100 runs in 28.7s
+  GRID: 50 runs in 17.3s
+  CATH: 50 runs in 19.0s
+  ARC: 50 runs in 17.6s
+  FEED: 50 runs in 18.2s
+  RF: 50 runs in 19.5s
+== rho0.95 (150.3 s)
+  [main_thr] false alarms: {'CUSUM': 350, 'KF': 350, 'BOCPD': 350, 'CK': 350, 'VOTE': 350, 'OR': 350}
+    GRID {'CUSUM': (0.0, None), 'KF': (0.0, None), 'BOCPD': (0.0, None), 'CK': (0.0, None), 'VOTE': (0.0, None), 'OR': (0.0, None)}
+    CATH {'CUSUM': (0.0, None), 'KF': (0.0, None), 'BOCPD': (0.0, None), 'CK': (0.0, None), 'VOTE': (0.0, None), 'OR': (0.0, None)}
+    ARC {'CUSUM': (0.0, None), 'KF': (0.0, None), 'BOCPD': (0.0, None), 'CK': (0.0, None), 'VOTE': (0.0, None), 'OR': (0.0, None)}
+    FEED {'CUSUM': (0.0, None), 'KF': (0.0, None), 'BOCPD': (0.0, None), 'CK': (0.0, None), 'VOTE': (0.0, None), 'OR': (0.0, None)}
+    RF {'CUSUM': (0.0, None), 'KF': (0.0, None), 'BOCPD': (0.0, None), 'CK': (0.0, None), 'VOTE': (0.0, None), 'OR': (0.0, None)}
+  [recal_thr] false alarms: {'CUSUM': 0, 'KF': 0, 'BOCPD': 350, 'CK': 0, 'VOTE': 0, 'OR': 350}
+    GRID {'CUSUM': (1.0, 65.8), 'KF': (1.0, 50.4), 'BOCPD': (0.0, None), 'CK': (1.0, 65.8), 'VOTE': (1.0, 50.4), 'OR': (0.0, None)}
+    CATH {'CUSUM': (1.0, 41.8), 'KF': (1.0, 22.2), 'BOCPD': (0.0, None), 'CK': (1.0, 41.8), 'VOTE': (1.0, 22.2), 'OR': (0.0, None)}
+    ARC {'CUSUM': (1.0, 11.4), 'KF': (1.0, 11.4), 'BOCPD': (0.0, None), 'CK': (1.0, 11.4), 'VOTE': (1.0, 11.4), 'OR': (0.0, None)}
+    FEED {'CUSUM': (1.0, 25.0), 'KF': (1.0, 10.8), 'BOCPD': (0.0, None), 'CK': (1.0, 25.0), 'VOTE': (1.0, 10.8), 'OR': (0.0, None)}
+    RF {'CUSUM': (1.0, 29.2), 'KF': (1.0, 13.0), 'BOCPD': (0.0, None), 'CK': (1.0, 29.2), 'VOTE': (1.0, 13.0), 'OR': (0.0, None)}
+  NOM: 100 runs in 30.1s
+  NOM: 100 runs in 34.1s
+  GRID: 50 runs in 18.6s
+  CATH: 50 runs in 18.2s
+  ARC: 50 runs in 17.6s
+  FEED: 50 runs in 19.3s
+  RF: 50 runs in 19.0s
+== glitch1e-3 (157.6 s)
+  [main_thr] false alarms: {'CUSUM': 26, 'KF': 1, 'BOCPD': 350, 'CK': 1, 'VOTE': 26, 'OR': 350}
+    GRID {'CUSUM': (0.94, 18.8), 'KF': (1.0, 15.0), 'BOCPD': (0.0, None), 'CK': (1.0, 18.8), 'VOTE': (0.94, 14.9), 'OR': (0.0, None)}
+    CATH {'CUSUM': (0.92, 6.5), 'KF': (1.0, 5.7), 'BOCPD': (0.0, None), 'CK': (1.0, 6.5), 'VOTE': (0.92, 5.8), 'OR': (0.0, None)}
+    ARC {'CUSUM': (0.96, 10.9), 'KF': (1.0, 10.9), 'BOCPD': (0.0, None), 'CK': (1.0, 10.9), 'VOTE': (0.96, 10.9), 'OR': (0.0, None)}
+    FEED {'CUSUM': (0.98, 3.0), 'KF': (1.0, 2.9), 'BOCPD': (0.0, None), 'CK': (1.0, 3.2), 'VOTE': (0.98, 2.8), 'OR': (0.0, None)}
+    RF {'CUSUM': (0.94, 3.4), 'KF': (0.98, 3.5), 'BOCPD': (0.0, None), 'CK': (0.98, 3.8), 'VOTE': (0.94, 3.2), 'OR': (0.0, None)}
+  [recal_thr] false alarms: {'CUSUM': 0, 'KF': 0, 'BOCPD': 350, 'CK': 0, 'VOTE': 0, 'OR': 350}
+    GRID {'CUSUM': (1.0, 20.1), 'KF': (1.0, 15.2), 'BOCPD': (0.0, None), 'CK': (1.0, 20.1), 'VOTE': (1.0, 15.2), 'OR': (0.0, None)}
+    CATH {'CUSUM': (1.0, 7.1), 'KF': (1.0, 5.8), 'BOCPD': (0.0, None), 'CK': (1.0, 7.1), 'VOTE': (1.0, 5.8), 'OR': (0.0, None)}
+    ARC {'CUSUM': (1.0, 12.0), 'KF': (1.0, 12.0), 'BOCPD': (0.0, None), 'CK': (1.0, 12.0), 'VOTE': (1.0, 12.0), 'OR': (0.0, None)}
+    FEED {'CUSUM': (1.0, 3.2), 'KF': (1.0, 3.0), 'BOCPD': (0.0, None), 'CK': (1.0, 3.2), 'VOTE': (1.0, 3.0), 'OR': (0.0, None)}
+    RF {'CUSUM': (1.0, 3.7), 'KF': (1.0, 3.5), 'BOCPD': (0.0, None), 'CK': (1.0, 3.9), 'VOTE': (1.0, 3.5), 'OR': (0.0, None)}
+  NOM: 100 runs in 32.7s
+  NOM: 100 runs in 34.1s
+  GRID: 50 runs in 20.7s
+  CATH: 50 runs in 19.3s
+  ARC: 50 runs in 16.9s
+  FEED: 50 runs in 16.6s
+  RF: 50 runs in 17.0s
+== glitch1e-2 (157.9 s)
+  [main_thr] false alarms: {'CUSUM': 109, 'KF': 1, 'BOCPD': 350, 'CK': 1, 'VOTE': 109, 'OR': 350}
+    GRID {'CUSUM': (0.76, 19.7), 'KF': (1.0, 16.2), 'BOCPD': (0.0, None), 'CK': (1.0, 19.2), 'VOTE': (0.76, 16.2), 'OR': (0.0, None)}
+    CATH {'CUSUM': (0.78, 7.5), 'KF': (1.0, 6.7), 'BOCPD': (0.0, None), 'CK': (1.0, 7.5), 'VOTE': (0.78, 5.9), 'OR': (0.0, None)}
+    ARC {'CUSUM': (0.84, 12.7), 'KF': (0.98, 12.7), 'BOCPD': (0.0, None), 'CK': (0.98, 12.7), 'VOTE': (0.84, 12.7), 'OR': (0.0, None)}
+    FEED {'CUSUM': (0.84, 3.9), 'KF': (1.0, 3.9), 'BOCPD': (0.0, None), 'CK': (1.0, 3.9), 'VOTE': (0.84, 3.9), 'OR': (0.0, None)}
+    RF {'CUSUM': (0.8, 3.6), 'KF': (1.0, 3.8), 'BOCPD': (0.0, None), 'CK': (1.0, 4.0), 'VOTE': (0.8, 3.5), 'OR': (0.0, None)}
+  [recal_thr] false alarms: {'CUSUM': 1, 'KF': 1, 'BOCPD': 350, 'CK': 1, 'VOTE': 1, 'OR': 350}
+    GRID {'CUSUM': (1.0, 22.4), 'KF': (1.0, 16.5), 'BOCPD': (0.0, None), 'CK': (1.0, 22.4), 'VOTE': (1.0, 16.5), 'OR': (0.0, None)}
+    CATH {'CUSUM': (1.0, 9.3), 'KF': (1.0, 6.8), 'BOCPD': (0.0, None), 'CK': (1.0, 9.3), 'VOTE': (1.0, 6.8), 'OR': (0.0, None)}
+    ARC {'CUSUM': (0.98, 13.4), 'KF': (0.98, 13.4), 'BOCPD': (0.0, None), 'CK': (0.98, 13.4), 'VOTE': (0.98, 13.4), 'OR': (0.0, None)}
+    FEED {'CUSUM': (1.0, 4.4), 'KF': (1.0, 3.9), 'BOCPD': (0.0, None), 'CK': (1.0, 4.4), 'VOTE': (1.0, 3.9), 'OR': (0.0, None)}
+    RF {'CUSUM': (1.0, 4.7), 'KF': (1.0, 3.9), 'BOCPD': (0.0, None), 'CK': (1.0, 4.7), 'VOTE': (1.0, 3.9), 'OR': (0.0, None)}
+  NOM: 100 runs in 28.7s
+  GRID: 50 runs in 16.8s
+  CATH: 50 runs in 16.1s
+  ARC: 50 runs in 17.1s
+  FEED: 50 runs in 17.5s
+  RF: 50 runs in 15.9s
+== step0.25 (112.3 s)
+  [main_thr] false alarms: {'CUSUM': 0, 'KF': 0, 'BOCPD': 0, 'CK': 0, 'VOTE': 0, 'OR': 0}
+    GRID {'CUSUM': (1.0, 0.1), 'KF': (1.0, 0.2), 'BOCPD': (1.0, 0.3), 'CK': (1.0, 0.2), 'VOTE': (1.0, 0.2), 'OR': (1.0, 0.1)}
+    CATH {'CUSUM': (1.0, 0.1), 'KF': (1.0, 0.4), 'BOCPD': (1.0, 0.3), 'CK': (1.0, 0.4), 'VOTE': (1.0, 0.3), 'OR': (1.0, 0.1)}
+    ARC {'CUSUM': (1.0, 10.4), 'KF': (1.0, 10.4), 'BOCPD': (1.0, 10.4), 'CK': (1.0, 10.4), 'VOTE': (1.0, 10.4), 'OR': (1.0, 10.4)}
+    FEED {'CUSUM': (1.0, 0.1), 'KF': (1.0, 0.2), 'BOCPD': (1.0, 0.3), 'CK': (1.0, 0.2), 'VOTE': (1.0, 0.2), 'OR': (1.0, 0.1)}
+    RF {'CUSUM': (1.0, 0.1), 'KF': (1.0, 0.2), 'BOCPD': (1.0, 0.3), 'CK': (1.0, 0.2), 'VOTE': (1.0, 0.2), 'OR': (1.0, 0.1)}
+  NOM: 100 runs in 28.0s
+  GRID: 50 runs in 16.9s
+  CATH: 50 runs in 16.4s
+  ARC: 50 runs in 16.7s
+  FEED: 50 runs in 16.7s
+  RF: 50 runs in 15.9s
+== step0.1 (110.9 s)
+  [main_thr] false alarms: {'CUSUM': 1, 'KF': 0, 'BOCPD': 0, 'CK': 0, 'VOTE': 0, 'OR': 1}
+    GRID {'CUSUM': (1.0, 0.2), 'KF': (1.0, 0.5), 'BOCPD': (1.0, 0.4), 'CK': (1.0, 0.5), 'VOTE': (1.0, 0.4), 'OR': (1.0, 0.2)}
+    CATH {'CUSUM': (1.0, 0.4), 'KF': (1.0, 1.0), 'BOCPD': (0.5, 0.6), 'CK': (1.0, 1.0), 'VOTE': (1.0, 0.8), 'OR': (1.0, 0.4)}
+    ARC {'CUSUM': (0.9, 23.9), 'KF': (0.9, 23.9), 'BOCPD': (0.9, 23.9), 'CK': (0.9, 23.9), 'VOTE': (0.9, 23.9), 'OR': (0.9, 23.9)}
+    FEED {'CUSUM': (1.0, 0.1), 'KF': (1.0, 0.5), 'BOCPD': (1.0, 0.3), 'CK': (1.0, 0.5), 'VOTE': (1.0, 0.3), 'OR': (1.0, 0.1)}
+    RF {'CUSUM': (1.0, 0.2), 'KF': (1.0, 0.6), 'BOCPD': (0.96, 0.4), 'CK': (1.0, 0.6), 'VOTE': (1.0, 0.4), 'OR': (1.0, 0.2)}
+  NOM: 100 runs in 28.5s
+  GRID: 50 runs in 16.5s
+  CATH: 50 runs in 15.9s
+  ARC: 50 runs in 15.5s
+  FEED: 50 runs in 16.0s
+  RF: 50 runs in 16.4s
+== slow_x4 (109.0 s)
+  [main_thr] false alarms: {'CUSUM': 1, 'KF': 0, 'BOCPD': 0, 'CK': 0, 'VOTE': 0, 'OR': 1}
+    GRID {'CUSUM': (1.0, 57.2), 'KF': (1.0, 44.0), 'BOCPD': (0.14, 172.4), 'CK': (1.0, 57.2), 'VOTE': (1.0, 57.2), 'OR': (1.0, 44.0)}
+    CATH {'CUSUM': (1.0, 21.5), 'KF': (1.0, 14.3), 'BOCPD': (0.64, 136.9), 'CK': (1.0, 21.5), 'VOTE': (1.0, 21.5), 'OR': (1.0, 14.3)}
+    ARC {'CUSUM': (1.0, 23.2), 'KF': (1.0, 23.2), 'BOCPD': (1.0, 23.2), 'CK': (1.0, 23.2), 'VOTE': (1.0, 23.2), 'OR': (1.0, 23.2)}
+    FEED {'CUSUM': (0.98, 8.3), 'KF': (1.0, 6.7), 'BOCPD': (1.0, 52.4), 'CK': (1.0, 8.2), 'VOTE': (1.0, 8.2), 'OR': (0.98, 6.7)}
+    RF {'CUSUM': (1.0, 11.6), 'KF': (1.0, 8.8), 'BOCPD': (0.94, 117.5), 'CK': (1.0, 11.6), 'VOTE': (1.0, 11.6), 'OR': (1.0, 8.8)}
+  NOM: 100 runs in 28.6s
+  GRID: 50 runs in 16.7s
+  CATH: 50 runs in 16.3s
+  ARC: 50 runs in 16.7s
+  FEED: 50 runs in 16.2s
+  RF: 50 runs in 16.0s
+== fast_x0.25 (110.9 s)
+  [main_thr] false alarms: {'CUSUM': 2, 'KF': 1, 'BOCPD': 1, 'CK': 1, 'VOTE': 1, 'OR': 2}
+    GRID {'CUSUM': (1.0, 5.4), 'KF': (1.0, 5.2), 'BOCPD': (1.0, 25.8), 'CK': (1.0, 5.4), 'VOTE': (1.0, 5.4), 'OR': (1.0, 5.1)}
+    CATH {'CUSUM': (1.0, 2.3), 'KF': (1.0, 2.5), 'BOCPD': (1.0, 19.0), 'CK': (1.0, 2.5), 'VOTE': (1.0, 2.5), 'OR': (1.0, 2.3)}
+    ARC {'CUSUM': (1.0, 5.5), 'KF': (1.0, 5.5), 'BOCPD': (1.0, 5.5), 'CK': (1.0, 5.5), 'VOTE': (1.0, 5.5), 'OR': (1.0, 5.5)}
+    FEED {'CUSUM': (1.0, 1.1), 'KF': (1.0, 1.5), 'BOCPD': (1.0, 2.1), 'CK': (1.0, 1.5), 'VOTE': (1.0, 1.5), 'OR': (1.0, 1.1)}
+    RF {'CUSUM': (1.0, 1.3), 'KF': (1.0, 1.7), 'BOCPD': (1.0, 11.2), 'CK': (1.0, 1.7), 'VOTE': (1.0, 1.7), 'OR': (1.0, 1.3)}

@@ -1,0 +1,495 @@
+{
+ "config": {
+  "rearm_h": 6.0,
+  "max_per_class": 3,
+  "gamma": 1.0
+ },
+ "GRID": {
+  "single_k0.0": {
+   "metric": "hours with electron backstreaming",
+   "damage_mean": 32.07,
+   "impulse_lost_Ns": 6.247004150611883,
+   "actions_mean": 1.0,
+   "actions_hist": {
+    "1": 100
+   },
+   "safe_mode_runs": 0,
+   "safe_mode_hours_mean": 0.0,
+   "onset_to_safe_med_h": null,
+   "example": [
+    [
+     1,
+     7400,
+     0
+    ]
+   ],
+   "n": 100,
+   "ebs_final10h_runs": 0.49,
+   "final_erosion_mean": 0.8399697568830261
+  },
+  "repeat_k0.0": {
+   "metric": "hours with electron backstreaming",
+   "damage_mean": 0.0,
+   "impulse_lost_Ns": 1.743979517761714,
+   "actions_mean": 3.13,
+   "actions_hist": {
+    "3": 88,
+    "4": 11,
+    "5": 1
+   },
+   "safe_mode_runs": 100,
+   "safe_mode_hours_mean": 137.69166666666666,
+   "onset_to_safe_med_h": 59.81224696334948,
+   "example": [
+    [
+     1,
+     7400,
+     0
+    ],
+    [
+     1,
+     8317,
+     0
+    ],
+    [
+     1,
+     9147,
+     0
+    ],
+    [
+     "SAFE",
+     9777,
+     0
+    ]
+   ],
+   "n": 100,
+   "ebs_final10h_runs": 0.0,
+   "final_erosion_mean": 0.8356950191720124
+  },
+  "throttle_k0.0": {
+   "metric": "hours with electron backstreaming",
+   "damage_mean": 0.0,
+   "impulse_lost_Ns": 29.178537363385736,
+   "actions_mean": 3.38,
+   "actions_hist": {
+    "3": 79,
+    "4": 12,
+    "5": 4,
+    "6": 3,
+    "7": 1,
+    "8": 1
+   },
+   "safe_mode_runs": 100,
+   "safe_mode_hours_mean": 133.9755,
+   "onset_to_safe_med_h": 64.0689242745041,
+   "example": [
+    [
+     5,
+     7400,
+     0
+    ],
+    [
+     5,
+     8463,
+     0
+    ],
+    [
+     5,
+     9233,
+     0
+    ],
+    [
+     "SAFE",
+     9904,
+     4
+    ]
+   ],
+   "n": 100,
+   "ebs_final10h_runs": 0.0,
+   "final_erosion_mean": 0.6737993048572961
+  },
+  "safe_k0.0": {
+   "metric": "hours with electron backstreaming",
+   "damage_mean": 0.0,
+   "impulse_lost_Ns": 0.22534474696492812,
+   "actions_mean": 0.04,
+   "actions_hist": {
+    "0": 96,
+    "1": 4
+   },
+   "safe_mode_runs": 100,
+   "safe_mode_hours_mean": 178.12033333333338,
+   "onset_to_safe_med_h": 19.987041171759266,
+   "example": [
+    [
+     "SAFE",
+     7400,
+     0
+    ]
+   ],
+   "n": 100,
+   "ebs_final10h_runs": 0.0,
+   "final_erosion_mean": 0.8399697568830261
+  },
+  "single_k0.2": {
+   "metric": "hours with electron backstreaming",
+   "damage_mean": 44.64,
+   "impulse_lost_Ns": 7.827935439669334,
+   "actions_mean": 1.0,
+   "actions_hist": {
+    "1": 100
+   },
+   "safe_mode_runs": 0,
+   "safe_mode_hours_mean": 0.0,
+   "onset_to_safe_med_h": null,
+   "example": [
+    [
+     1,
+     7400,
+     0
+    ]
+   ],
+   "n": 100,
+   "ebs_final10h_runs": 0.63,
+   "final_erosion_mean": 0.9197078495714911
+  },
+  "repeat_k0.2": {
+   "metric": "hours with electron backstreaming",
+   "damage_mean": 0.0,
+   "impulse_lost_Ns": 1.6366609193764847,
+   "actions_mean": 3.13,
+   "actions_hist": {
+    "3": 89,
+    "4": 9,
+    "5": 2
+   },
+   "safe_mode_runs": 100,
+   "safe_mode_hours_mean": 143.50016666666667,
+   "onset_to_safe_med_h": 53.41059094117076,
+   "example": [
+    [
+     1,
+     7400,
+     0
+    ],
+    [
+     1,
+     8172,
+     0
+    ],
+    [
+     1,
+     8781,
+     0
+    ],
+    [
+     "SAFE",
+     9371,
+     0
+    ]
+   ],
+   "n": 100,
+   "ebs_final10h_runs": 0.0,
+   "final_erosion_mean": 0.9805874367377067
+  },
+  "throttle_k0.2": {
+   "metric": "hours with electron backstreaming",
+   "damage_mean": 0.0,
+   "impulse_lost_Ns": 29.178537363385736,
+   "actions_mean": 3.38,
+   "actions_hist": {
+    "3": 79,
+    "4": 12,
+    "5": 4,
+    "6": 3,
+    "7": 1,
+    "8": 1
+   },
+   "safe_mode_runs": 100,
+   "safe_mode_hours_mean": 133.9755,
+   "onset_to_safe_med_h": 64.0689242745041,
+   "example": [
+    [
+     5,
+     7400,
+     0
+    ],
+    [
+     5,
+     8463,
+     0
+    ],
+    [
+     5,
+     9233,
+     0
+    ],
+    [
+     "SAFE",
+     9904,
+     4
+    ]
+   ],
+   "n": 100,
+   "ebs_final10h_runs": 0.0,
+   "final_erosion_mean": 0.6737993048572961
+  },
+  "safe_k0.2": {
+   "metric": "hours with electron backstreaming",
+   "damage_mean": 0.0,
+   "impulse_lost_Ns": 0.22534474696492812,
+   "actions_mean": 0.04,
+   "actions_hist": {
+    "0": 96,
+    "1": 4
+   },
+   "safe_mode_runs": 100,
+   "safe_mode_hours_mean": 178.12033333333338,
+   "onset_to_safe_med_h": 19.987041171759266,
+   "example": [
+    [
+     "SAFE",
+     7400,
+     0
+    ]
+   ],
+   "n": 100,
+   "ebs_final10h_runs": 0.0,
+   "final_erosion_mean": 0.8399697568830261
+  }
+ },
+ "CATH": {
+  "single_k0.0": {
+   "metric": "hours with V_n > 1 V above nominal",
+   "damage_mean": 0.0,
+   "impulse_lost_Ns": 0.0,
+   "actions_mean": 1.0,
+   "actions_hist": {
+    "1": 100
+   },
+   "safe_mode_runs": 0,
+   "safe_mode_hours_mean": 0.0,
+   "onset_to_safe_med_h": null,
+   "example": [
+    [
+     2,
+     7162,
+     1
+    ]
+   ],
+   "n": 100
+  },
+  "repeat_k0.0": {
+   "metric": "hours with V_n > 1 V above nominal",
+   "damage_mean": 0.0,
+   "impulse_lost_Ns": 0.3777605617711113,
+   "actions_mean": 1.01,
+   "actions_hist": {
+    "1": 99,
+    "2": 1
+   },
+   "safe_mode_runs": 0,
+   "safe_mode_hours_mean": 0.0,
+   "onset_to_safe_med_h": null,
+   "example": [
+    [
+     2,
+     7162,
+     1
+    ]
+   ],
+   "n": 100
+  }
+ },
+ "ARC": {
+  "single_k0.0": {
+   "metric": "recycles (arcs) after onset",
+   "damage_mean": 148.58,
+   "impulse_lost_Ns": 62.96175196082602,
+   "actions_mean": 1.0,
+   "actions_hist": {
+    "1": 100
+   },
+   "safe_mode_runs": 0,
+   "safe_mode_hours_mean": 0.0,
+   "onset_to_safe_med_h": null,
+   "example": [
+    [
+     3,
+     6642,
+     2
+    ]
+   ],
+   "n": 100
+  },
+  "repeat_k0.0": {
+   "metric": "recycles (arcs) after onset",
+   "damage_mean": 36.29,
+   "impulse_lost_Ns": 73.21955938066687,
+   "actions_mean": 3.5,
+   "actions_hist": {
+    "2": 8,
+    "3": 54,
+    "4": 24,
+    "5": 9,
+    "6": 4,
+    "7": 1
+   },
+   "safe_mode_runs": 82,
+   "safe_mode_hours_mean": 79.16349999999998,
+   "onset_to_safe_med_h": 94.96251199277376,
+   "example": [
+    [
+     3,
+     6642,
+     2
+    ],
+    [
+     3,
+     8047,
+     2
+    ],
+    [
+     3,
+     10497,
+     2
+    ],
+    [
+     1,
+     11075,
+     0
+    ],
+    [
+     4,
+     11586,
+     3
+    ],
+    [
+     5,
+     12163,
+     4
+    ],
+    [
+     "SAFE",
+     12674,
+     2
+    ]
+   ],
+   "n": 100
+  }
+ },
+ "FEED": {
+  "single_k0.0": {
+   "metric": "hours with flow deficit > 5 %",
+   "damage_mean": 6.46,
+   "impulse_lost_Ns": 0.7503765244519545,
+   "actions_mean": 1.0,
+   "actions_hist": {
+    "1": 100
+   },
+   "safe_mode_runs": 0,
+   "safe_mode_hours_mean": 0.0,
+   "onset_to_safe_med_h": null,
+   "example": [
+    [
+     4,
+     9205,
+     3
+    ]
+   ],
+   "n": 100
+  },
+  "repeat_k0.0": {
+   "metric": "hours with flow deficit > 5 %",
+   "damage_mean": 0.0,
+   "impulse_lost_Ns": 7.579294743251393,
+   "actions_mean": 3.08,
+   "actions_hist": {
+    "2": 3,
+    "3": 86,
+    "4": 11
+   },
+   "safe_mode_runs": 0,
+   "safe_mode_hours_mean": 0.0,
+   "onset_to_safe_med_h": null,
+   "example": [
+    [
+     4,
+     9205,
+     3
+    ],
+    [
+     4,
+     10042,
+     3
+    ],
+    [
+     4,
+     13666,
+     3
+    ]
+   ],
+   "n": 100
+  }
+ },
+ "RF": {
+  "single_k0.0": {
+   "metric": "hours above 40 W RF power",
+   "damage_mean": 0.0,
+   "impulse_lost_Ns": 66.06999435624293,
+   "actions_mean": 1.0,
+   "actions_hist": {
+    "1": 100
+   },
+   "safe_mode_runs": 0,
+   "safe_mode_hours_mean": 0.0,
+   "onset_to_safe_med_h": null,
+   "example": [
+    [
+     5,
+     7233,
+     4
+    ]
+   ],
+   "n": 100
+  },
+  "repeat_k0.0": {
+   "metric": "hours above 40 W RF power",
+   "damage_mean": 0.0,
+   "impulse_lost_Ns": 17.185969195145752,
+   "actions_mean": 3.08,
+   "actions_hist": {
+    "3": 93,
+    "4": 6,
+    "5": 1
+   },
+   "safe_mode_runs": 100,
+   "safe_mode_hours_mean": 168.00966666666667,
+   "onset_to_safe_med_h": 30.082679776518134,
+   "example": [
+    [
+     5,
+     7233,
+     4
+    ],
+    [
+     5,
+     7672,
+     4
+    ],
+    [
+     5,
+     8113,
+     4
+    ],
+    [
+     "SAFE",
+     8557,
+     4
+    ]
+   ],
+   "n": 100
+  }
+ },
+ "runtime_s": 1280.520988225937
+}
